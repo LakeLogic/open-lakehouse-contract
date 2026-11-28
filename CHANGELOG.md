@@ -11,6 +11,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **models**: Transformation.deduplicate.superseded (drop|keep) - keep writes losing rows to superseded_{table}
+
+### Documentation
+
+- Update changelog for v0.36.2
 ## [0.36.2] — 2026-11-27
 
 ### Added
