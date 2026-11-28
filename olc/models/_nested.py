@@ -423,6 +423,16 @@ class TransformationDeduplicate(BaseModel):
             "quarantines them; `keep` passes them through ungrouped."
         ),
     )
+    superseded: Literal["drop", "keep"] = Field(
+        default="drop",
+        description=(
+            "What happens to the rows `sort_by` ranks below the first in each key. `drop` "
+            "(default) removes them and counts them. `keep` writes them to the superseded table "
+            "(`superseded_{table}`, beside the quarantine table and stored the same way), each "
+            "with its rank and the kept row's `sort_by` values. Superseded rows failed nothing: "
+            "they are not quarantine, never count as quarantined and alert nobody."
+        ),
+    )
 
 
 class TransformationDeduplicateByLatest(BaseModel):

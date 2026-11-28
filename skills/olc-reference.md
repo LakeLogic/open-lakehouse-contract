@@ -1,6 +1,6 @@
 # Open Lakehouse Contract — format reference
 
-Generated from `schema/open-lakehouse-contract.schema.json` (sha `9a819413b477`). Do not
+Generated from `schema/open-lakehouse-contract.schema.json` (sha `81065e7b1682`). Do not
 edit by hand: run `python scripts/generate_reference.py`. When writing or changing a
 contract, use ONLY the keys below, then validate with `olc validate <path>`.
 
@@ -1292,6 +1292,7 @@ Deduplication rule configuration.
 | `sort_by` | list[string] | **required** · Columns determining which duplicate survives, applied with `order`. Required: without it the survivor is undefined and engine-dependent. |
 | `order` | string | default `"desc"` |
 | `blank_keys` | "quarantine" \| "keep" | default `"quarantine"` · What happens to rows whose dedup key is blank (ANY key column is null). A blank key is never a duplicate of another blank key, so these rows are never grouped or collapsed. `quarantine` (default) routes them to quarantine under the rule `<key>_required_for_dedup` (composite keys joined with `__`), unless a not-null rule on every key column already quarantines them; `keep` passes them through ungrouped. |
+| `superseded` | "drop" \| "keep" | default `"drop"` · What happens to the rows `sort_by` ranks below the first in each key. `drop` (default) removes them and counts them. `keep` writes them to the superseded table (`superseded_{table}`, beside the quarantine table and stored the same way), each with its rank and the kept row's `sort_by` values. Superseded rows failed nothing: they are not quarantine, never count as quarantined and alert nobody. |
 | `by` | list[string] |  |
 
 Unknown keys rejected.
