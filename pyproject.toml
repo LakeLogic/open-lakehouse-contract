@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-lakehouse-contract"
-version = "0.37.0"
+version = "0.37.1"
 description = "Define and validate lakehouse data contracts in YAML. Includes a Python CLI, JSON Schema and AI agent integrations."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
-authors = [{ name = "LakeLogic" }]
+authors = [{ name = "LakeLogic", email = "hello@lakelogic.io" }]
 # What people search for when they need this (data contract validation, schema validation…);
 # `odcs` because the README explains how OLC and ODCS relate (docs/concepts/vs-odcs.md).
 keywords = ["data-contracts", "lakehouse", "data-contract-validation", "schema-validation",
@@ -41,8 +41,8 @@ models = ["pydantic>=2"]
 sql = ["sqlglot>=25"]
 
 [project.urls]
-Homepage = "https://www.lakelogic.io"
-Repository = "https://github.com/LakeLogic/open-lakehouse-contract"
+Homepage = "https://github.com/LakeLogic/open-lakehouse-contract"
+Website = "https://www.lakelogic.io"
 Documentation = "https://olc.lakelogic.io/"
 Changelog = "https://github.com/LakeLogic/open-lakehouse-contract/blob/main/CHANGELOG.md"
 Issues = "https://github.com/LakeLogic/open-lakehouse-contract/issues"
