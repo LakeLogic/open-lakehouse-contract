@@ -909,6 +909,8 @@
       
         
       
+        
+      
     
     
     
@@ -1605,6 +1607,34 @@
     
   
     External Logic (Spark / notebooks)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="matching.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Record Matching & Golden Record
   
 
     
@@ -2366,7 +2396,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email_domain_valid</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"email</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">LIKE</span><span class="nv"> </span><span class="s">'%@temp-mail.%'</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">email</span><span class="nv"> </span><span class="s">NOT</span><span class="nv"> </span><span class="s">LIKE</span><span class="nv"> </span><span class="s">'%@disposable.%'"</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">validity</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span><span class="w">            </span><span class="c1"># error (quarantine) | warning (log, keep) | info</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span><span class="w">             </span><span class="c1"># critical | high (default) | medium | low</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">phase</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre</span><span class="w">                 </span><span class="c1"># pre = source columns · post = derived columns</span>
 </code></pre></div></p>
 <h3 id="not_null"><code>not_null</code></h3>
@@ -2374,7 +2404,7 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span><span class="w">                                    </span><span class="c1"># simple</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">email</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">status</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">created_at</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">  </span><span class="c1"># many</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_id</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_id_required</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">error</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">not_null</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_id</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_id_required</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">high</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div></p>
 <h3 id="accepted_values"><code>accepted_values</code></h3>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">status</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'ACTIVE'</span><span class="p">,</span><span class="w"> </span><span class="s1">'INACTIVE'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PENDING'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SUSPENDED'</span><span class="p">)</span>
@@ -2425,7 +2455,7 @@
 </tr>
 <tr>
 <td><code>severity</code></td>
-<td><code>error</code> (quarantine) · <code>warning</code> (log, keep row) · <code>info</code> (log only).</td>
+<td>How much the rule matters: <code>critical</code>, <code>high</code> (the default), <code>medium</code> or <code>low</code>. A row that breaks the rule is quarantined at every level. <code>error</code>, <code>warning</code> and <code>info</code> are older words for high, medium and low, and are still read.</td>
 </tr>
 <tr>
 <td><code>category</code></td>
@@ -2450,8 +2480,8 @@
 <p>A dataset rule is an <strong>aggregate</strong> SQL assertion over the whole good dataset — it returns a scalar (or boolean) that must hold. Where row rules quarantine bad <em>rows</em>, dataset rules judge the <em>whole batch</em>: they're your <strong>in-pipeline quality gate</strong> for the aggregate invariants that make up a data-quality SLO — volume, completeness, freshness, reconciliation.</p>
 <p><strong>Enforcement — what a failing dataset rule does:</strong></p>
 <ul>
-<li><code>severity: error | warning | info</code> — <code>error</code> fails the rule; <code>warning</code> / <code>info</code> log only.</li>
-<li><code>fail_pipeline_on_dataset_error: true</code> (on the <code>quality</code> block) — a failed error-severity dataset rule <strong>aborts the whole run</strong>, so a bad aggregate never publishes.</li>
+<li><code>severity: critical | high | medium | low</code> — how much the rule matters. A failed rule is reported at every level.</li>
+<li><code>fail_pipeline_on_dataset_error: true</code> (on the <code>quality</code> block) — a failed dataset rule, at any severity, <strong>aborts the whole run</strong>, so a bad aggregate never publishes.</li>
 <li><code>must_be_between</code> / <code>must_be_greater_than</code> / <code>must_be_less_than</code> — bound the scalar the rule's SQL returns (else the SQL should return a boolean).</li>
 <li><strong>NULL result:</strong> a rule whose <code>WHERE</code> matches no rows (<code>SELECT SUM(amount) FROM source WHERE amount &lt; 0</code> on a clean batch) <strong>passes</strong> — nothing broke it. Rows that match but still give NULL <strong>fail</strong>: the value is unmeasured, not fine.</li>
 <li><code>on_dataset_failure: quarantine</code> + <code>quarantine_scope: [symbol]</code> — set aside only the failing groups; the rest is written. A NULL (or NaN) scope value is a group of its own.</li>
@@ -2469,8 +2499,8 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span><span class="w">                              </span><span class="c1"># one column</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">order_id</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">line_no</span><span class="p p-Indicator">]</span><span class="w">                      </span><span class="c1"># composite key</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">email</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">email_unique</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">error</span><span class="w"> </span><span class="p p-Indicator">}</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">sku_unique</span><span class="p p-Indicator">,</span><span class="nt"> unique</span><span class="p">:</span><span class="w"> </span><span class="nv">sku</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">warning</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">unique</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">email</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">email_unique</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">high</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">sku_unique</span><span class="p p-Indicator">,</span><span class="nt"> unique</span><span class="p">:</span><span class="w"> </span><span class="nv">sku</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">medium</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div></p>
 <p>A <strong>dataset</strong> rule: write it under <code>dataset_rules</code>, never <code>row_rules</code>. The mapping form takes
 exactly one of <code>field</code> (one column) or <code>columns</code> (a list; <code>fields</code> is accepted too), plus
@@ -2498,7 +2528,7 @@ check and is not run twice.</p>
 <p><em>A daily feed normally lands 8k–40k rows. A source glitch that ships 200 (or a fan-out bug that ships 400k) should fail, not silently publish.</em></p>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="mi">8000</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="mi">40000</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">source</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">row_count_between</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> min</span><span class="p">:</span><span class="w"> </span><span class="nv">8000</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">40000</span><span class="p p-Indicator">,</span><span class="nt"> category</span><span class="p">:</span><span class="w"> </span><span class="nv">completeness</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">error</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">row_count_between</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> min</span><span class="p">:</span><span class="w"> </span><span class="nv">8000</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">40000</span><span class="p p-Indicator">,</span><span class="nt"> category</span><span class="p">:</span><span class="w"> </span><span class="nv">completeness</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">high</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div></p>
 <h3 id="volume-drop-vs-a-rolling-baseline-silent-stall-detection">Volume drop vs a rolling baseline — silent-stall detection</h3>
 <p><em>Absolute bands miss gradual drift. Compare today's volume to a rolling baseline and fail if it collapses — an upstream feed that quietly stopped.</em></p>
@@ -2511,14 +2541,14 @@ check and is not run twice.</p>
 <a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">volume_not_dropped</span>
 <a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="w">      </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"SELECT</span><span class="nv"> </span><span class="s">COUNT(*)</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">1.0</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">(SELECT</span><span class="nv"> </span><span class="s">avg_daily_rows</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">volume_baseline)</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">source"</span>
 <a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="w">      </span><span class="nt">must_be_greater_than</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.70</span><span class="w">          </span><span class="c1"># today ≥ 70% of the 30-day average</span>
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="w">      </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="w">      </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span>
 <a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="w">      </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">volume</span>
 </code></pre></div></p>
 <h3 id="completeness-threshold-a-key-column-cant-go-mostly-null">Completeness threshold — a key column can't go mostly-null</h3>
 <p><em>An upstream schema change nulls <code>customer_email</code>. The completeness SLO is "≤ 2% null."</em></p>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">FILTER</span><span class="w"> </span><span class="p">(</span><span class="k">WHERE</span><span class="w"> </span><span class="n">customer_email</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">02</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">source</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">null_ratio</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_email</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">0.02</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">error</span><span class="p p-Indicator">,</span><span class="nt"> category</span><span class="p">:</span><span class="w"> </span><span class="nv">completeness</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">null_ratio</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> field</span><span class="p">:</span><span class="w"> </span><span class="nv">customer_email</span><span class="p p-Indicator">,</span><span class="nt"> max</span><span class="p">:</span><span class="w"> </span><span class="nv">0.02</span><span class="p p-Indicator">,</span><span class="nt"> severity</span><span class="p">:</span><span class="w"> </span><span class="nv">high</span><span class="p p-Indicator">,</span><span class="nt"> category</span><span class="p">:</span><span class="w"> </span><span class="nv">completeness</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div></p>
 <h3 id="financial-reconciliation-the-numbers-must-tie-out">Financial reconciliation — the numbers must tie out</h3>
 <p><em>The classic: net revenue must equal gross − fees − refunds. A reconciliation break (5% off, or 100% off) should stop the run before finance sees wrong totals.</em></p>
@@ -2527,7 +2557,7 @@ check and is not run twice.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">revenue_reconciles</span>
 <a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="w">  </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"SELECT</span><span class="nv"> </span><span class="s">ABS(SUM(net_amount)</span><span class="nv"> </span><span class="s">-</span><span class="nv"> </span><span class="s">SUM(gross_amount</span><span class="nv"> </span><span class="s">-</span><span class="nv"> </span><span class="s">fee_amount</span><span class="nv"> </span><span class="s">-</span><span class="nv"> </span><span class="s">refund_amount))</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">source"</span>
 <a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="w">  </span><span class="nt">must_be_less_than</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span><span class="w">                 </span><span class="c1"># penny tolerance</span>
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span>
 <a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="w">  </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reconciliation</span>
 </code></pre></div></p>
 <h3 id="freshness-gate-block-a-stale-batch">Freshness gate — block a stale batch</h3>
@@ -2536,7 +2566,7 @@ check and is not run twice.</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data_is_fresh</span>
 <a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="w">  </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"SELECT</span><span class="nv"> </span><span class="s">max(event_time)</span><span class="nv"> </span><span class="s">&gt;=</span><span class="nv"> </span><span class="s">current_timestamp</span><span class="nv"> </span><span class="s">-</span><span class="nv"> </span><span class="s">INTERVAL</span><span class="nv"> </span><span class="s">24</span><span class="nv"> </span><span class="s">HOUR</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">source"</span>
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span>
 <a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="w">  </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">timeliness</span>
 </code></pre></div></p>
 <h3 id="referential-completeness-no-orphan-facts">Referential completeness — no orphan facts</h3>
@@ -2551,7 +2581,7 @@ check and is not run twice.</p>
 <a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">no_orphan_facts</span>
 <a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a><span class="w">      </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"SELECT</span><span class="nv"> </span><span class="s">COUNT(*)</span><span class="nv"> </span><span class="s">FILTER</span><span class="nv"> </span><span class="s">(WHERE</span><span class="nv"> </span><span class="s">d.driver_id</span><span class="nv"> </span><span class="s">IS</span><span class="nv"> </span><span class="s">NULL)</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">source</span><span class="nv"> </span><span class="s">f</span><span class="nv"> </span><span class="s">LEFT</span><span class="nv"> </span><span class="s">JOIN</span><span class="nv"> </span><span class="s">dim_driver</span><span class="nv"> </span><span class="s">d</span><span class="nv"> </span><span class="s">ON</span><span class="nv"> </span><span class="s">f.driver_id</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">d.driver_id"</span>
 <a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="w">      </span><span class="nt">must_be_less_than</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="w">      </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="w">      </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span>
 <a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a><span class="w">      </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">integrity</span>
 </code></pre></div></p>
 <h3 id="distribution-skew-guard-catch-fan-out-stuck-partitions">Distribution / skew guard — catch fan-out &amp; stuck partitions</h3>
@@ -2563,7 +2593,7 @@ check and is not run twice.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">city_distribution_sane</span>
 <a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">  </span><span class="nt">sql</span><span class="p">:</span><span class="w"> </span><span class="s">"SELECT</span><span class="nv"> </span><span class="s">max(city_share)</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">(SELECT</span><span class="nv"> </span><span class="s">COUNT(*)</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">1.0</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">SUM(COUNT(*))</span><span class="nv"> </span><span class="s">OVER</span><span class="nv"> </span><span class="s">()</span><span class="nv"> </span><span class="s">AS</span><span class="nv"> </span><span class="s">city_share</span><span class="nv"> </span><span class="s">FROM</span><span class="nv"> </span><span class="s">source</span><span class="nv"> </span><span class="s">GROUP</span><span class="nv"> </span><span class="s">BY</span><span class="nv"> </span><span class="s">city_code)"</span>
 <a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="w">  </span><span class="nt">must_be_less_than</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.60</span>
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">warning</span>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="w">  </span><span class="nt">severity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">medium</span>
 <a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="w">  </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">distribution</span>
 </code></pre></div></p>
 <h2 id="dataset-rules-vs-service_levels">Dataset rules vs. <code>service_levels</code></h2>
@@ -2659,28 +2689,35 @@ contract's declared checks against.</p>
 </ul>
 <hr />
 <h2 id="severity">Severity</h2>
+<p>Severity says how much a rule matters. It does not change what happens to the row: a row that breaks any rule is quarantined, so someone can investigate it.</p>
 <table>
 <thead>
 <tr>
 <th>Severity</th>
-<th>Behaviour</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>error</code></td>
-<td>Quarantine the row (default) — bad data never reaches downstream.</td>
+<td><code>critical</code></td>
+<td>The rules that matter most.</td>
 </tr>
 <tr>
-<td><code>warning</code></td>
-<td>Log the issue, keep the row — data flows, team is alerted.</td>
+<td><code>high</code></td>
+<td>Rules the data must normally meet (default).</td>
 </tr>
 <tr>
-<td><code>info</code></td>
-<td>Log only, no action — observability.</td>
+<td><code>medium</code></td>
+<td>Rules worth fixing, but less urgent.</td>
+</tr>
+<tr>
+<td><code>low</code></td>
+<td>Minor issues to keep an eye on.</td>
 </tr>
 </tbody>
 </table>
+<p>A domain can set a different pass mark for each level in <code>slo.quality.by_severity</code>.</p>
+<p><code>error</code>, <code>warning</code> and <code>info</code> are older words for high, medium and low, and are still read.</p>
 <hr />
 <h2 id="quarantine">Quarantine</h2>
 <p>Failing rows aren't dropped — they're written to a <strong>quarantine</strong> table <em>with the failed rule and reason</em>, so nothing is lost and every rejection is auditable (<code>Quarantine</code> model).</p>
@@ -2726,6 +2763,10 @@ contract's declared checks against.</p>
 <tr>
 <td><code>fail_on_quarantine</code></td>
 <td>Escalate: any quarantined row aborts the run.</td>
+</tr>
+<tr>
+<td><code>documents</code></td>
+<td>Only for a contract that reads documents (<code>extraction</code>): <code>fail_above_rejected</code> (default <code>0.5</code>) over <code>over_at_least</code> documents (default <code>10</code>). One poor scan leaves the run <code>partial</code>; most documents rejected, as after a supplier changes its layout, fails it. A smaller batch is counted with the documents before it.</td>
 </tr>
 <tr>
 <td><code>notifications_enabled</code> / <code>strict_notifications</code></td>
