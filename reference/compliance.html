@@ -1219,6 +1219,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#erasure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Erasure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#why-its-free-form-and-not-typed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1685,6 +1696,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#erasure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Erasure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#why-its-free-form-and-not-typed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1727,8 +1749,8 @@
 
 
 <h1 id="compliance-compliance">Compliance (<code>compliance</code>)</h1>
-<p><code>compliance</code> is a <strong>free-form object</strong> — a deliberately open slot for <strong>classification and controls</strong> that belong to the data product but aren't part of its shape: regulatory scope, retention, residency, ownership approvals, and the like. The schema places <strong>no constraints</strong> on its keys (<code>additionalProperties: true</code>), so you attach whatever your organisation's governance model needs — with one exception, <a href="#retention"><code>retention</code></a>, which is typed.</p>
-<p>Apart from <code>retention</code>, these keys are <strong>illustrative, not a schema</strong> — pick what your governance model uses:</p>
+<p><code>compliance</code> is a <strong>free-form object</strong> — a deliberately open slot for <strong>classification and controls</strong> that belong to the data product but aren't part of its shape: regulatory scope, retention, residency, ownership approvals, and the like. The schema places <strong>no constraints</strong> on its keys (<code>additionalProperties: true</code>), so you attach whatever your organisation's governance model needs — with two exceptions, <a href="#retention"><code>retention</code></a> and <a href="#erasure"><code>erasure</code></a>, which are typed.</p>
+<p>Apart from <code>retention</code> and <code>erasure</code>, these keys are <strong>illustrative, not a schema</strong> — pick what your governance model uses:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">compliance</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="c1"># ── Regulatory scope ──</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">regulations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">GDPR</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">CCPA</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">HIPAA</span><span class="p p-Indicator">]</span><span class="w">        </span><span class="c1"># what applies to this product</span>
@@ -1801,6 +1823,40 @@
 </tbody>
 </table>
 <p><strong>Precedence:</strong> the contract's <code>compliance.retention.period</code>, else the domain's period for the contract's layer, else no retention promise. A misspelled key or an invalid period is rejected, because a typo here would silently fall back to the layer's period.</p>
+<h2 id="erasure">Erasure</h2>
+<p><code>compliance.erasure</code> says how a data subject's records are found and removed in this dataset. <code>subject_id_column</code> names the field that identifies the person: the key an access or erasure request is answered by. It uses the same keys as the domain's <code>compliance.erasure</code> in <code>_domain.yaml</code>, and overrides it for this contract.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">compliance</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">erasure</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">subject_id_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">resident_id</span><span class="w">   </span><span class="c1"># must be a field of this contract</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nullify</span><span class="w">                 </span><span class="c1"># optional: delete | nullify | anonymize ...</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subject_id_column</code></td>
+<td>no</td>
+<td>The field that identifies the data subject, or a list when a row identifies several people (<code>[rider_id, driver_id]</code>). Each must be one of the contract's fields.</td>
+</tr>
+<tr>
+<td><code>strategy</code></td>
+<td>no</td>
+<td>How a subject's records are removed.</td>
+</tr>
+<tr>
+<td><code>emit_with_pipeline_metadata</code></td>
+<td>no</td>
+<td>Write erasure results with the pipeline's run metadata.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Precedence:</strong> the contract's <code>subject_id_column</code>, else the domain's when the contract has that field, else none declared. A misspelled key, or a column the contract does not have, is rejected: either would answer an erasure request with nothing.</p>
 <h2 id="why-its-free-form-and-not-typed">Why it's free-form (and not typed)</h2>
 <p>Compliance vocabularies differ wildly between organisations and regimes — pinning a fixed schema would either be too narrow or too vague. OLC keeps the <strong>shape</strong> fields strict (see <a href="schema.html#schema-keys">Model &amp; keys</a>) and leaves <code>compliance</code> open, so it's a durable place to carry governance metadata without forcing a one-size-fits-all structure.</p>
 <h2 id="how-its-used">How it's used</h2>
