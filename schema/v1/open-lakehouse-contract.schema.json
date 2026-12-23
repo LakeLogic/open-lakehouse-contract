@@ -1658,6 +1658,28 @@
       "type": "object",
       "additionalProperties": false
     },
+    "LateMembers": {
+      "additionalProperties": false,
+      "description": "Late-arriving dimension members on a **gold table**, fact or dimension (a dimension that\npoints at another, such as customer to geography): rows that loaded with a dimension's\nunknown key (``-1``) because the member had not arrived yet.\n\nWhich keys can be orphaned is read from the table's own transformation SQL, never declared:\n``COALESCE(<dim alias>.<sk>, <unknown>) AS <column>`` over a ``LEFT JOIN`` of a ``links:``\ndimension names the key, its unknown value, the dimension and (from the ``ON``) the\nbusiness id. On each run an implementation finds every row still on the unknown key whose\nbusiness id now exists in the dimension, re-runs the table's transformation for those rows\nonly, and merges them. Matches within ``auto_days`` are repaired automatically; older ones\nare proposed for a person to approve (they restate past periods).\n\nGold only: bronze and silver have no surrogate keys. Set it per contract or as a gold\ndefault in ``_system.yaml`` (``materialization.gold.late_members``).\n\nYAML example::\n    materialization:\n      strategy: merge\n      late_members:\n        auto_days: 30      # default; \"all\" repairs every match; false turns the repair off",
+      "properties": {
+        "auto_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "const": "all",
+              "type": "string"
+            }
+          ],
+          "default": 30,
+          "description": "Matches whose rows are this many days old or newer are repaired automatically; older ones are proposed for approval. `all` repairs every match.",
+          "title": "Auto Days"
+        }
+      },
+      "title": "LateMembers",
+      "type": "object"
+    },
     "LineItemsConfig": {
       "additionalProperties": false,
       "description": "One row per ITEM of a document (an invoice's lines) instead of one row per document.",
@@ -2285,6 +2307,22 @@
             }
           ],
           "default": null
+        },
+        "late_members": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LateMembers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Gold facts and dimensions: repair rows still on a dimension's unknown key once the member arrives (see LateMembers). Unset means on, 30 days; `false` turns it off.",
+          "title": "Late Members"
         },
         "soft_delete_column": {
           "anyOf": [
