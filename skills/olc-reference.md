@@ -1,6 +1,6 @@
 # Open Lakehouse Contract — format reference
 
-Generated from `schema/open-lakehouse-contract.schema.json` (sha `30d8826f72b0`). Do not
+Generated from `schema/open-lakehouse-contract.schema.json` (sha `3ebb7fb2543c`). Do not
 edit by hand: run `python scripts/generate_reference.py`. When writing or changing a
 contract, use ONLY the keys below, then validate with `olc validate <path>`.
 
@@ -352,6 +352,7 @@ Materialization settings for writing outputs.
 | `scd2` | object (free-form) (nullable) | Slowly-changing-dimension (type 2) settings, used when `strategy: scd2`. All keys are optional; each has a runtime default. Known keys: surrogate_key, surrogate_key_strategy, effective_from_field, effective_to_field, current_flag_field, version_column, change_reason_column, track_columns, timestamp_field / change_date_field (aliases), end_date_default / effective_to_default (aliases), start_date_default / effective_from_default (aliases), default_effective_from, merge_dedup_guard, and unknown_member (nested: enabled, surrogate_key_value, default_values). The strict OLC v1 path rejects any other key: omitting `track_columns` means 'treat every incoming row as a change', so a misspelling of it silently produces unbounded version history. |
 | `scd1` | object (free-form) (nullable) | Type-1 dimension surrogate key, used with `strategy: merge`. The table keeps one row per `primary_key`, overwritten in place; this block adds the key facts point at. Known keys: surrogate_key (the column written, placed first), surrogate_key_strategy (`hash` — sha256 of the primary-key values joined with '\|', first 16 hex chars, stable across runs — or `uuid`, new every run; default `hash`), and unknown_member (nested: enabled, surrogate_key_value, default_values; falls back to `materialization.unknown_member`). The key is a hash of `primary_key`. The strict OLC v1 path rejects any other key. |
 | `fact` | FactConfig (nullable) |  |
+| `late_members` | boolean \| LateMembers (nullable) | Gold facts and dimensions: repair rows still on a dimension's unknown key once the member arrives (see LateMembers). Unset means on, 30 days; `false` turns it off. |
 | `soft_delete_column` | string (nullable) | With `strategy: merge`: the column set to `soft_delete_value` when a record is deleted - by a source delete signal (`source.cdc_op_field` / `cdc_delete_values`) or by `deletion: {strategy: snapshot_reconcile}`. Omit it and deleted records are REMOVED (hard delete). |
 | `soft_delete_value` | any | default `true` |
 | `soft_delete_time_column` | string (nullable) | Column stamped with when the record was deleted. |
@@ -1084,6 +1085,16 @@ Kimball Fact Table Automated Governance.
 |---|---|---|
 | `type` | string | **required** |
 | `milestone_dates` | list[string] |  |
+
+Unknown keys rejected.
+
+## LateMembers
+
+Late-arriving dimension members on a **gold table**, fact or dimension (a dimension that points at another, such as customer to geography): rows that loaded with a dimension's unknown key (``-1``) because the member had not arrived yet.
+
+| key | type | notes |
+|---|---|---|
+| `auto_days` | integer \| "all" | default `30` · Matches whose rows are this many days old or newer are repaired automatically; older ones are proposed for approval. `all` repairs every match. |
 
 Unknown keys rejected.
 

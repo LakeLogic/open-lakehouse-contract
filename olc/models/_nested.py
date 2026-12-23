@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union, get_args
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Info(BaseModel):
@@ -1322,6 +1322,46 @@ class Model(BaseModel):
     grain_key: List[str] = Field(default_factory=list)
 
 
+class LateMembers(BaseModel):
+    """
+    Late-arriving dimension members on a **gold table**, fact or dimension (a dimension that
+    points at another, such as customer to geography): rows that loaded with a dimension's
+    unknown key (``-1``) because the member had not arrived yet.
+
+    Which keys can be orphaned is read from the table's own transformation SQL, never declared:
+    ``COALESCE(<dim alias>.<sk>, <unknown>) AS <column>`` over a ``LEFT JOIN`` of a ``links:``
+    dimension names the key, its unknown value, the dimension and (from the ``ON``) the
+    business id. On each run an implementation finds every row still on the unknown key whose
+    business id now exists in the dimension, re-runs the table's transformation for those rows
+    only, and merges them. Matches within ``auto_days`` are repaired automatically; older ones
+    are proposed for a person to approve (they restate past periods).
+
+    Gold only: bronze and silver have no surrogate keys. Set it per contract or as a gold
+    default in ``_system.yaml`` (``materialization.gold.late_members``).
+
+    YAML example::
+        materialization:
+          strategy: merge
+          late_members:
+            auto_days: 30      # default; "all" repairs every match; false turns the repair off
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    auto_days: Union[int, Literal["all"]] = Field(
+        default=30,
+        description="Matches whose rows are this many days old or newer are repaired automatically; "
+        "older ones are proposed for approval. `all` repairs every match.",
+    )
+
+    @field_validator("auto_days", mode="before")
+    @classmethod
+    def _positive(cls, v: Any) -> Any:
+        if isinstance(v, bool) or (isinstance(v, int) and v < 1) or (isinstance(v, str) and v != "all"):
+            raise ValueError("late_members.auto_days must be a whole number of days (1 or more) or 'all'")
+        return v
+
+
 class FactConfig(BaseModel):
     """
     Kimball Fact Table Automated Governance.
@@ -1586,6 +1626,11 @@ class Materialization(BaseModel):
         ),
     )
     fact: Optional[FactConfig] = None
+    late_members: Optional[Union[bool, LateMembers]] = Field(
+        default=None,
+        description="Gold facts and dimensions: repair rows still on a dimension's unknown key once the member "
+        "arrives (see LateMembers). Unset means on, 30 days; `false` turns it off.",
+    )
     soft_delete_column: Optional[str] = Field(
         default=None,
         description="With `strategy: merge`: the column set to `soft_delete_value` when a record is "
