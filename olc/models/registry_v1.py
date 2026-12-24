@@ -136,6 +136,8 @@ class OwnershipParty(_Base):
     """
 
     name: Optional[str] = None
+    #: How to reach them. Use a variable for a personal address.
+    email: Optional[str] = None
     user: Optional[str] = None
     group: Optional[str] = None
     accountable_for: Optional[Union[AccountableFor, List[AccountableFor]]] = None
@@ -1136,6 +1138,8 @@ class _RegistryDocument(_Base):
 class OLCDomainV1(_RegistryDocument):
     """``_domain.yaml`` — a domain's ownership, service levels, budget, routing and products."""
 
+    #: One plain sentence saying what the domain is for. Domain-only.
+    description: Optional[str] = None
     cost: Optional[DomainCost] = None
     #: The data products this domain defines. Domain-only: a ``_system.yaml`` does not declare or
     #: override products.

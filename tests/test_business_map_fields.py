@@ -167,6 +167,16 @@ _STORY = {
 
 
 class DomainStoryTest(unittest.TestCase):
+    def test_domain_says_what_it_is_for(self) -> None:
+        domain = load_strict_domain({"domain": "shop", "description": "Sells things."})
+        self.assertEqual(domain.description, "Sells things.")
+        self.assertIsNone(load_strict_domain({"domain": "shop"}).description)
+
+    def test_domain_owner_can_say_how_to_reach_them(self) -> None:
+        owner = {"name": "Head of Shop", "email": "${SHOP_OWNER_EMAIL}"}
+        domain = load_strict_domain({"domain": "shop", "ownership": {"business_owner": owner}})
+        self.assertEqual(domain.ownership.business_owner.email, "${SHOP_OWNER_EMAIL}")
+
     def test_old_domain_has_no_story(self) -> None:
         self.assertIsNone(load_strict_domain({"domain": "shop"}).story)
 
