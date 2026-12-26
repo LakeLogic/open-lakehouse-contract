@@ -1188,6 +1188,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Load modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-counts-as-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What counts as new
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1893,6 +1910,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Load modes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-counts-as-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What counts as new
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2414,13 +2448,21 @@ records where it came from: its file for <code>kind: files</code>.</p>
 <h2 id="load-modes">Load modes</h2>
 <p><code>load_mode</code> controls how much of the source is read each run.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span><span class="w">       </span><span class="c1"># full | incremental</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">watermark_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">watermark_strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">append</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="nt">watermark_date_parts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">year</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">month</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">day</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># for date-partitioned watermarks</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span><span class="nt">lookback</span><span class="p">:</span><span class="w"> </span><span class="s">"3d"</span><span class="w">               </span><span class="c1"># re-read a trailing window to catch late data</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span><span class="nt">from_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-01-01"</span><span class="w">      </span><span class="c1"># explicit bounds (backfill / bounded reprocess)</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="nt">to_date</span><span class="p">:</span><span class="w">   </span><span class="s">"2026-01-31"</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span><span class="w">              </span><span class="c1"># full | incremental | cdc</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">watermark_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span><span class="w">         </span><span class="c1"># what says a row is new</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">watermark_strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">max_target</span><span class="w">      </span><span class="c1"># where the last loaded value is read from</span>
+</code></pre></div>
+<p>Late rows, read again from a rolling window. Pair it with <code>strategy: merge</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="nt">watermark_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">watermark_strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lookback</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span><span class="nt">lookback</span><span class="p">:</span><span class="w"> </span><span class="s">"3</span><span class="nv"> </span><span class="s">days"</span>
+</code></pre></div>
+<p>A date held in separate columns:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">watermark_date_parts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">year</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">month</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">day</span><span class="p p-Indicator">]</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2432,27 +2474,27 @@ records where it came from: its file for <code>kind: files</code>.</p>
 <tbody>
 <tr>
 <td><code>load_mode</code></td>
-<td><code>full</code> (read everything) or <code>incremental</code> (only new/changed).</td>
+<td><code>full</code> (read everything), <code>incremental</code> (only what is new) or <code>cdc</code> (a change feed).</td>
 </tr>
 <tr>
 <td><code>watermark_field</code></td>
-<td>The column the watermark tracks.</td>
+<td>The column that says what is new: a time, a date, a rising number, or an ISO time held as text.</td>
 </tr>
 <tr>
 <td><code>watermark_strategy</code></td>
-<td>How the watermark advances (e.g. append-only vs upsert semantics).</td>
+<td>Where the last loaded value comes from: <code>max_target</code> (the target table, default), <code>pipeline_log</code> (the run log), <code>lookback</code>, <code>date_range</code>, <code>manifest</code> or <code>delta_version</code> (Spark).</td>
 </tr>
 <tr>
 <td><code>watermark_date_parts</code></td>
-<td>For date-part watermarks — the parts that form the boundary.</td>
+<td>Year, month and day columns, when no single column holds the date.</td>
 </tr>
 <tr>
 <td><code>lookback</code></td>
-<td>A trailing window re-read every run to capture late-arriving data.</td>
+<td>A rolling window read again on every run, such as <code>7 days</code> or <code>3 hours</code>.</td>
 </tr>
 <tr>
 <td><code>from_date</code> / <code>to_date</code></td>
-<td>Explicit bounds for backfills or bounded reprocessing.</td>
+<td>The window for <code>date_range</code>. Both days are included in full.</td>
 </tr>
 <tr>
 <td><code>pipeline_log_table</code> / <code>pipeline_name</code></td>
@@ -2460,6 +2502,17 @@ records where it came from: its file for <code>kind: files</code>.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="what-counts-as-new">What counts as new</h3>
+<p>A conforming runtime gives the same answer on every engine:</p>
+<ul>
+<li><strong>The first run reads everything</strong>, however old, because the target holds nothing yet.</li>
+<li><strong>After that, a row is new when its watermark is strictly greater</strong> than the newest one loaded, compared as a time, a date or a number and never as text. Running again with nothing new adds nothing.</li>
+<li><strong>A late row is not new.</strong> A row at or before the last loaded value is left alone. Use <code>lookback</code> with <code>strategy: merge</code>, or run the past days again.</li>
+<li><strong>A row dated in the future waits</strong> until its time comes. Loaded early, it would hide every later row. The 14 hours that local times can run ahead of UTC are allowed.</li>
+<li><strong>A time with no time zone is UTC.</strong></li>
+<li><strong>The target may not keep the watermark column</strong>, as in a summary by day. The runtime then uses the run log, so name one in <code>metadata</code>.</li>
+</ul>
+<p>These rules are executable: <code>conformance/load_stories.py</code> runs several loads in a row and states the rows a table must hold after each.</p>
 <div class="admonition note">
 <p class="admonition-title">Incremental needs a persisted watermark</p>
 <p>Incremental mode reads the last watermark from run state. Runners that read the whole input each time (e.g. a demo that reloads a landing zone) set <code>LAKELOGIC_SKIP_INCREMENTAL_CHECK=1</code> to bypass the watermark requirement.</p>
@@ -2467,12 +2520,12 @@ records where it came from: its file for <code>kind: files</code>.</p>
 <hr />
 <h2 id="change-data-capture-cdc">Change data capture (CDC)</h2>
 <p>When the source emits change events (insert/update/delete), OLC applies them as a CDC stream rather than a plain append.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">database</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">cdc_op_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">op</span><span class="w">                       </span><span class="c1"># column holding the operation</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span><span class="nt">cdc_delete_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"D"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"delete"</span><span class="p p-Indicator">]</span><span class="w">     </span><span class="c1"># values that mean "delete this row"</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span><span class="nt">cdc_timestamp_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">op_ts</span><span class="w">             </span><span class="c1"># order events by this to resolve last-writer-wins</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">database</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nt">load_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incremental</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span><span class="nt">cdc_op_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">op</span><span class="w">                       </span><span class="c1"># column holding the operation</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">  </span><span class="nt">cdc_delete_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"D"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"delete"</span><span class="p p-Indicator">]</span><span class="w">     </span><span class="c1"># values that mean "delete this row"</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span><span class="nt">cdc_timestamp_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">op_ts</span><span class="w">             </span><span class="c1"># order events by this to resolve last-writer-wins</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2500,30 +2553,30 @@ records where it came from: its file for <code>kind: files</code>.</p>
 <hr />
 <h2 id="partitioned-reads">Partitioned reads</h2>
 <p>For date-partitioned inputs, <code>SourcePartition</code> selects which partitions to read.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">partition</span><span class="p">:</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="s">"year=%Y/month=%m/day=%d"</span><span class="w">    </span><span class="c1"># partition path layout</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span><span class="nt">lookback_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">    </span><span class="nt">start_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-01-01"</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">    </span><span class="nt">end_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-01-31"</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">    </span><span class="nt">file_pattern</span><span class="p">:</span><span class="w"> </span><span class="s">"*.parquet"</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">  </span><span class="nt">partition_filters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> region</span><span class="p">:</span><span class="w"> </span><span class="s">"eu"</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">    </span><span class="c1"># additional predicate pushdown</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">partition</span><span class="p">:</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="s">"year=%Y/month=%m/day=%d"</span><span class="w">    </span><span class="c1"># partition path layout</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="nt">lookback_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span><span class="nt">start_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-01-01"</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="nt">end_date</span><span class="p">:</span><span class="w"> </span><span class="s">"2026-01-31"</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">    </span><span class="nt">file_pattern</span><span class="p">:</span><span class="w"> </span><span class="s">"*.parquet"</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span><span class="nt">partition_filters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> region</span><span class="p">:</span><span class="w"> </span><span class="s">"eu"</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">    </span><span class="c1"># additional predicate pushdown</span>
 </code></pre></div>
 <hr />
 <h2 id="after-ingestion-clean-up-the-source">After ingestion: clean up the source</h2>
 <p>Once input is safely ingested, <code>post_ingestion</code> decides what happens to it — <strong>including deleting or archiving the consumed files</strong>. This is the "delete files once ingested" behavior; it has its own page because it's a lifecycle concern shared with the <code>server</code> block.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="nt">post_ingestion</span><span class="p">:</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete</span><span class="w">           </span><span class="c1"># delete | archive | retain</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="nt">cleanup_is_blocking</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="nt">archive_path</span><span class="p">:</span><span class="w"> </span><span class="s">"s3://bucket/archive/orders/"</span><span class="w">   </span><span class="c1"># required when action: archive</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="nt">post_ingestion</span><span class="p">:</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete</span><span class="w">           </span><span class="c1"># delete | archive | retain</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span><span class="nt">cleanup_is_blocking</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">    </span><span class="nt">archive_path</span><span class="p">:</span><span class="w"> </span><span class="s">"s3://bucket/archive/orders/"</span><span class="w">   </span><span class="c1"># required when action: archive</span>
 </code></pre></div>
 <p>→ Full detail in <strong><a href="lifecycle.html">Post-Ingestion Lifecycle</a></strong>.</p>
 <hr />
 <h2 id="resilience">Resilience</h2>
 <p>Transient source failures are retried per <code>RetryConfig</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nt">source</span><span class="p">:</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">retry</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> max_attempts</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nt"> backoff</span><span class="p">:</span><span class="w"> </span><span class="nv">exponential</span><span class="p p-Indicator">,</span><span class="nt"> initial_delay</span><span class="p">:</span><span class="w"> </span><span class="nv">2.0</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nt">source</span><span class="p">:</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span><span class="nt">retry</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> max_attempts</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nt"> backoff</span><span class="p">:</span><span class="w"> </span><span class="nv">exponential</span><span class="p p-Indicator">,</span><span class="nt"> initial_delay</span><span class="p">:</span><span class="w"> </span><span class="nv">2.0</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <h2 id="source-options">Source options</h2>
 <p><code>source.options</code> holds how to read the source. Which keys are allowed depends on the source, and an unknown key is

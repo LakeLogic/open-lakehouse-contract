@@ -1612,24 +1612,51 @@ Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOpti
 
 ```yaml
 source:
-  load_mode: incremental       # full | incremental
+  load_mode: incremental              # full | incremental | cdc
+  watermark_field: updated_at         # what says a row is new
+  watermark_strategy: max_target      # where the last loaded value is read from
+```
+
+Late rows, read again from a rolling window. Pair it with `strategy: merge`:
+
+```yaml
+source:
+  load_mode: incremental
   watermark_field: updated_at
-  watermark_strategy: append
-  watermark_date_parts: [year, month, day]   # for date-partitioned watermarks
-  lookback: "3d"               # re-read a trailing window to catch late data
-  from_date: "2026-01-01"      # explicit bounds (backfill / bounded reprocess)
-  to_date:   "2026-01-31"
+  watermark_strategy: lookback
+  lookback: "3 days"
+```
+
+A date held in separate columns:
+
+```yaml
+source:
+  load_mode: incremental
+  watermark_date_parts: [year, month, day]
 ```
 
 | Field | Purpose |
 |---|---|
-| `load_mode` | `full` (read everything) or `incremental` (only new/changed). |
-| `watermark_field` | The column the watermark tracks. |
-| `watermark_strategy` | How the watermark advances (e.g. append-only vs upsert semantics). |
-| `watermark_date_parts` | For date-part watermarks — the parts that form the boundary. |
-| `lookback` | A trailing window re-read every run to capture late-arriving data. |
-| `from_date` / `to_date` | Explicit bounds for backfills or bounded reprocessing. |
+| `load_mode` | `full` (read everything), `incremental` (only what is new) or `cdc` (a change feed). |
+| `watermark_field` | The column that says what is new: a time, a date, a rising number, or an ISO time held as text. |
+| `watermark_strategy` | Where the last loaded value comes from: `max_target` (the target table, default), `pipeline_log` (the run log), `lookback`, `date_range`, `manifest` or `delta_version` (Spark). |
+| `watermark_date_parts` | Year, month and day columns, when no single column holds the date. |
+| `lookback` | A rolling window read again on every run, such as `7 days` or `3 hours`. |
+| `from_date` / `to_date` | The window for `date_range`. Both days are included in full. |
 | `pipeline_log_table` / `pipeline_name` | Where the watermark/run state is persisted. |
+
+### What counts as new
+
+A conforming runtime gives the same answer on every engine:
+
+- **The first run reads everything**, however old, because the target holds nothing yet.
+- **After that, a row is new when its watermark is strictly greater** than the newest one loaded, compared as a time, a date or a number and never as text. Running again with nothing new adds nothing.
+- **A late row is not new.** A row at or before the last loaded value is left alone. Use `lookback` with `strategy: merge`, or run the past days again.
+- **A row dated in the future waits** until its time comes. Loaded early, it would hide every later row. The 14 hours that local times can run ahead of UTC are allowed.
+- **A time with no time zone is UTC.**
+- **The target may not keep the watermark column**, as in a summary by day. The runtime then uses the run log, so name one in `metadata`.
+
+These rules are executable: `conformance/load_stories.py` runs several loads in a row and states the rows a table must hold after each.
 
 !!! note "Incremental needs a persisted watermark"
     Incremental mode reads the last watermark from run state. Runners that read the whole input each time (e.g. a demo that reloads a landing zone) set `LAKELOGIC_SKIP_INCREMENTAL_CHECK=1` to bypass the watermark requirement.
@@ -1929,7 +1956,8 @@ A dataset rule is an **aggregate** SQL assertion over the whole good dataset —
 
 - `severity: critical | high | medium | low` — how much the rule matters. A failed rule is reported at every level.
 - `fail_pipeline_on_dataset_error: true` (on the `quality` block) — a failed dataset rule, at any severity, **aborts the whole run**, so a bad aggregate never publishes.
-- `must_be_between` / `must_be_greater_than` / `must_be_less_than` — bound the scalar the rule's SQL returns (else the SQL should return a boolean).
+- `must_be_between` / `must_be_greater_than` / `must_be_less_than` — bound the scalar the rule's SQL returns. When more than one is set, all must hold. Without one, the SQL must return true or false: a rule that returns a number and has no limit **fails**, because nothing says what a good number is.
+- `row_count_between` and `null_ratio` limits are inclusive: `min: 10` passes with 10 rows, and `max: 0` means "never empty".
 - **NULL result:** a rule whose `WHERE` matches no rows (`SELECT SUM(amount) FROM source WHERE amount < 0` on a clean batch) **passes** — nothing broke it. Rows that match but still give NULL **fail**: the value is unmeasured, not fine.
 - `on_dataset_failure: quarantine` + `quarantine_scope: [symbol]` — set aside only the failing groups; the rest is written. A NULL (or NaN) scope value is a group of its own.
 
@@ -2271,15 +2299,16 @@ model:
 
 ## Masking strategies
 
-`masking` selects how a sensitive value is obscured. Common strategies:
+`masking` selects how a sensitive value is obscured. The field must also be `pii`, `phi` or
+`sensitive`, and any other value is refused: a misspelled one must never leave data unmasked.
 
 | Value | Effect |
 |---|---|
 | `partial` | Reveal part, hide the rest (`a***@example.com`). Combine with `masking_format` for realistic output. |
 | `hash` | One-way hash (deterministic — joins still work, values are opaque). |
 | `redact` | Replace with a fixed token (`***`). |
-| `tokenize` | Replace with a token backed by `pii_vault` (reversible only via the vault). |
-| `null` | Null the value entirely. |
+| `encrypt` | Encrypt it, reversible with the key in `LAKELOGIC_PII_KEY`. Without that key the run stops. |
+| `nullify` | Null the value entirely. |
 
 ## Masking is lineage-aware
 
@@ -3307,6 +3336,13 @@ schema_policy:
 | `evolution` | `strict` / `append` / `merge` / `overwrite` / `compatible` / `allow` | How much schema change is tolerated on write. `strict` rejects any change; `compatible` allows safe additions; `allow` (the default) allows anything. |
 | `unknown_fields` | `quarantine` / `drop` / `allow` | What to do with columns not in the contract — route to quarantine, silently drop, or pass through. |
 
+What happens when a later load has a different shape:
+
+- **A column added to the contract** is added to the table; rows loaded earlier read it as null. `strict` refuses it.
+- **A column the source stops sending** stays in the table; new rows read it as null.
+- **Columns in another order** are matched by name.
+- **A changed type** is refused with nothing written, because every stored row would need rewriting.
+
 ## Unknown dimension members
 
 `unknown_member` configures the placeholder row used when a fact references a dimension key that doesn't exist yet (the classic `-1 / "Unknown"` member), so facts never lose rows to a missing lookup.
@@ -3852,7 +3888,7 @@ service_levels:
   row_count:
     min_rows: 1000
     max_rows: 5000000
-    check_field: order_date
+    check_field: counts_good  # the default: rows that passed
     skip_reprocess_days: 2
     description: "Daily volume sanity."
 ```
@@ -3863,7 +3899,7 @@ How recent the data must be. Shorthand as a duration string (`"6h"`), or the ful
 
 | `ServiceLevelObjective` | Purpose |
 |---|---|
-| `threshold` | The bound (a duration like `6h`, or a number). |
+| `threshold` | The bound: a duration such as `6h`, `90 minutes` or `2 days`. |
 | `field` | The column measured against `now()`. |
 | `description` | Human explanation, surfaced on breach. |
 
@@ -3877,8 +3913,8 @@ Volume expectations, with reprocess-awareness:
 
 | Field | Purpose |
 |---|---|
-| `min_rows` / `max_rows` | Acceptable row-count band. |
-| `check_field` | Column scoping the count (e.g. per-day). |
+| `min_rows` / `max_rows` | Acceptable row-count band, both inclusive. Give at least one. |
+| `check_field` | Which of the run's counts to check: `counts_good` (default), `counts_bad` or `counts_source`. |
 | `skip_reprocess_days` | Don't alarm on recent days still being backfilled. |
 | `description` | Human explanation. |
 
@@ -4261,6 +4297,13 @@ olc validate --root contracts --output json   # machine-readable for CI
 Discovery **fails when no contracts are found**, so a mistyped path can't let a CI job
 pass silently — use `--allow-empty` only when an empty directory is genuinely expected.
 The YAML loader also rejects duplicate keys rather than silently keeping the last one.
+
+It checks values as well as shape: a misspelled key, column type, masking value, rule key or
+duration fails, and the message names the right one:
+
+```text
+quality.row_rules[0].range: `minimum` is not a key of `range`, so it is ignored. Its keys are: field, min, max, inclusive. Did you mean `min`?
+```
 
 Point at a specific schema (a pinned version, or a URL) with `--schema`:
 

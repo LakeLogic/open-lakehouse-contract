@@ -4097,6 +4097,7 @@
         },
         "load_mode": {
           "default": "full",
+          "description": "`full`: every run reads all of the source. `incremental`: only the rows or files not loaded yet; the first run reads everything, however old. `cdc`: a change feed with inserts, updates and deletes.",
           "title": "Load Mode",
           "type": "string"
         },
@@ -4122,6 +4123,7 @@
             }
           ],
           "default": null,
+          "description": "Source column that says what is new: a time, a date, a rising number or an ISO time held as text. A row is new when its value is strictly greater than the newest one already loaded. A row more than 14 hours in the future waits until its time comes.",
           "title": "Watermark Field"
         },
         "cdc_op_field": {
@@ -4203,6 +4205,7 @@
             }
           ],
           "default": "max_target",
+          "description": "Where the newest loaded value is read from. `max_target` (default): the target table. `pipeline_log`: the run log. `lookback`: no bookmark, a rolling window (`lookback`). `date_range`: `from_date` to `to_date`. `manifest`: a JSON list of days already loaded. `delta_version`: the source table's version (Spark only).",
           "title": "Watermark Strategy"
         },
         "target_path": {
@@ -4227,6 +4230,7 @@
             }
           ],
           "default": null,
+          "description": "Rolling window re-read on every run to pick up late rows, for example `7 days` or `3 hours`. Use it with `materialization.strategy: merge`: an append would add the same rows each run.",
           "title": "Lookback"
         },
         "from_date": {
@@ -4239,6 +4243,7 @@
             }
           ],
           "default": null,
+          "description": "First day read by `watermark_strategy: date_range`, included.",
           "title": "From Date"
         },
         "to_date": {
@@ -4251,6 +4256,7 @@
             }
           ],
           "default": null,
+          "description": "Last day read by `watermark_strategy: date_range`, included in full.",
           "title": "To Date"
         },
         "pipeline_log_table": {
@@ -4308,6 +4314,7 @@
             }
           ],
           "default": null,
+          "description": "Year, month and (optional) day columns that together say what is new, when the source has no single date column. A list in that order, or `{year: col, month: col, day: col}`.",
           "title": "Watermark Date Parts"
         },
         "partition_filters": {

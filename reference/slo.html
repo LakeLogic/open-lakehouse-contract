@@ -1787,7 +1787,7 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">row_count</span><span class="p">:</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">min_rows</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">max_rows</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000000</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">check_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_date</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">check_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">counts_good</span><span class="w">  </span><span class="c1"># the default: rows that passed</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">skip_reprocess_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"Daily</span><span class="nv"> </span><span class="s">volume</span><span class="nv"> </span><span class="s">sanity."</span>
 </code></pre></div>
@@ -1803,7 +1803,7 @@
 <tbody>
 <tr>
 <td><code>threshold</code></td>
-<td>The bound (a duration like <code>6h</code>, or a number).</td>
+<td>The bound: a duration such as <code>6h</code>, <code>90 minutes</code> or <code>2 days</code>.</td>
 </tr>
 <tr>
 <td><code>field</code></td>
@@ -1829,11 +1829,11 @@
 <tbody>
 <tr>
 <td><code>min_rows</code> / <code>max_rows</code></td>
-<td>Acceptable row-count band.</td>
+<td>Acceptable row-count band, both inclusive. Give at least one.</td>
 </tr>
 <tr>
 <td><code>check_field</code></td>
-<td>Column scoping the count (e.g. per-day).</td>
+<td>Which of the run's counts to check: <code>counts_good</code> (default), <code>counts_bad</code> or <code>counts_source</code>.</td>
 </tr>
 <tr>
 <td><code>skip_reprocess_days</code></td>

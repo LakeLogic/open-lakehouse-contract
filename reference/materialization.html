@@ -2410,6 +2410,13 @@ whole statement of what the key is made from; <code>natural_key</code> is deprec
 </tr>
 </tbody>
 </table>
+<p>What happens when a later load has a different shape:</p>
+<ul>
+<li><strong>A column added to the contract</strong> is added to the table; rows loaded earlier read it as null. <code>strict</code> refuses it.</li>
+<li><strong>A column the source stops sending</strong> stays in the table; new rows read it as null.</li>
+<li><strong>Columns in another order</strong> are matched by name.</li>
+<li><strong>A changed type</strong> is refused with nothing written, because every stored row would need rewriting.</li>
+</ul>
 <h2 id="unknown-dimension-members">Unknown dimension members</h2>
 <p><code>unknown_member</code> configures the placeholder row used when a fact references a dimension key that doesn't exist yet (the classic <code>-1 / "Unknown"</code> member), so facts never lose rows to a missing lookup.</p>
 

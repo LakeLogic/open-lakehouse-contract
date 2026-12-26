@@ -1753,17 +1753,21 @@ agent integrations — no runtime, no cloud, no framework required.</p>
 <p>Discovery <strong>fails when no contracts are found</strong>, so a mistyped path can't let a CI job
 pass silently — use <code>--allow-empty</code> only when an empty directory is genuinely expected.
 The YAML loader also rejects duplicate keys rather than silently keeping the last one.</p>
+<p>It checks values as well as shape: a misspelled key, column type, masking value, rule key or
+duration fails, and the message names the right one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>quality.row_rules[0].range: `minimum` is not a key of `range`, so it is ignored. Its keys are: field, min, max, inclusive. Did you mean `min`?
+</code></pre></div>
 <p>Point at a specific schema (a pinned version, or a URL) with <code>--schema</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>olc<span class="w"> </span>validate<span class="w"> </span>contracts/orders.olc.yaml<span class="w"> </span>--schema<span class="w"> </span>schema/open-lakehouse-contract.schema.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>olc<span class="w"> </span>validate<span class="w"> </span>contracts/orders.olc.yaml<span class="w"> </span>--schema<span class="w"> </span>schema/open-lakehouse-contract.schema.json
 </code></pre></div>
 <p>Exit code <code>0</code> = every contract valid; non-zero = at least one failure. That's the whole
 contract with CI.</p>
 <hr />
 <h2 id="olc-init"><code>olc init</code></h2>
 <p>Install assistant integrations (e.g. Claude, Codex) into a project, safely.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>olc<span class="w"> </span>init<span class="w"> </span>--list<span class="w">                       </span><span class="c1"># show what can be installed</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>olc<span class="w"> </span>init<span class="w"> </span>--tools<span class="w"> </span>claude,codex<span class="w"> </span>--dry-run
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>olc<span class="w"> </span>init<span class="w"> </span>--tools<span class="w"> </span>claude,codex
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>olc<span class="w"> </span>init<span class="w"> </span>--list<span class="w">                       </span><span class="c1"># show what can be installed</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>olc<span class="w"> </span>init<span class="w"> </span>--tools<span class="w"> </span>claude,codex<span class="w"> </span>--dry-run
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>olc<span class="w"> </span>init<span class="w"> </span>--tools<span class="w"> </span>claude,codex
 </code></pre></div>
 <p>Existing <strong>identical</strong> files are left untouched. If a destination file <strong>differs</strong>, the
 whole install stops before writing anything — review and merge it yourself, or pass

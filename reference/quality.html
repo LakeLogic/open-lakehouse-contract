@@ -2472,7 +2472,8 @@
 <ul>
 <li><code>severity: critical | high | medium | low</code> — how much the rule matters. A failed rule is reported at every level.</li>
 <li><code>fail_pipeline_on_dataset_error: true</code> (on the <code>quality</code> block) — a failed dataset rule, at any severity, <strong>aborts the whole run</strong>, so a bad aggregate never publishes.</li>
-<li><code>must_be_between</code> / <code>must_be_greater_than</code> / <code>must_be_less_than</code> — bound the scalar the rule's SQL returns (else the SQL should return a boolean).</li>
+<li><code>must_be_between</code> / <code>must_be_greater_than</code> / <code>must_be_less_than</code> — bound the scalar the rule's SQL returns. When more than one is set, all must hold. Without one, the SQL must return true or false: a rule that returns a number and has no limit <strong>fails</strong>, because nothing says what a good number is.</li>
+<li><code>row_count_between</code> and <code>null_ratio</code> limits are inclusive: <code>min: 10</code> passes with 10 rows, and <code>max: 0</code> means "never empty".</li>
 <li><strong>NULL result:</strong> a rule whose <code>WHERE</code> matches no rows (<code>SELECT SUM(amount) FROM source WHERE amount &lt; 0</code> on a clean batch) <strong>passes</strong> — nothing broke it. Rows that match but still give NULL <strong>fail</strong>: the value is unmeasured, not fine.</li>
 <li><code>on_dataset_failure: quarantine</code> + <code>quarantine_scope: [symbol]</code> — set aside only the failing groups; the rest is written. A NULL (or NaN) scope value is a group of its own.</li>
 </ul>

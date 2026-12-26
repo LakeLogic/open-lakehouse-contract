@@ -1842,7 +1842,8 @@
 </tbody>
 </table>
 <h2 id="masking-strategies">Masking strategies</h2>
-<p><code>masking</code> selects how a sensitive value is obscured. Common strategies:</p>
+<p><code>masking</code> selects how a sensitive value is obscured. The field must also be <code>pii</code>, <code>phi</code> or
+<code>sensitive</code>, and any other value is refused: a misspelled one must never leave data unmasked.</p>
 <table>
 <thead>
 <tr>
@@ -1864,11 +1865,11 @@
 <td>Replace with a fixed token (<code>***</code>).</td>
 </tr>
 <tr>
-<td><code>tokenize</code></td>
-<td>Replace with a token backed by <code>pii_vault</code> (reversible only via the vault).</td>
+<td><code>encrypt</code></td>
+<td>Encrypt it, reversible with the key in <code>LAKELOGIC_PII_KEY</code>. Without that key the run stops.</td>
 </tr>
 <tr>
-<td><code>null</code></td>
+<td><code>nullify</code></td>
 <td>Null the value entirely.</td>
 </tr>
 </tbody>
