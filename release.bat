@@ -214,7 +214,12 @@ git tag -f -a %NEW_TAG% -m "release %NEW_TAG%"
 REM Step 5: Push
 echo.
 echo [5/6] Pushing to remote...
-git push --force --follow-tags
+REM A plain push: never --force. If origin moved, this fails safely and overwrites nothing.
+git push --follow-tags
+if errorlevel 1 (
+    echo ERROR: push refused. Run: git pull --rebase origin main, re-tag, push again.
+    exit /b 1
+)
 
 echo.
 echo ======================================================
