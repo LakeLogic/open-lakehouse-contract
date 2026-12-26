@@ -390,8 +390,14 @@ class DomainRetention(_Base):
         from olc.models.compliance import RETENTION_PERIOD
 
         text = str(v).strip()
-        if not re.match(RETENTION_PERIOD, text) or text in ("P", "PT") or text.endswith("T"):
-            raise ValueError(f"retention.source {v!r} is not a duration: use e.g. P6Y or 6y")
+        if (
+            not re.match(RETENTION_PERIOD, text)
+            or text in ("P", "PT")
+            or text.endswith("T")
+        ):
+            raise ValueError(
+                f"retention.source {v!r} is not a duration: use e.g. P6Y or 6y"
+            )
         return text
 
 

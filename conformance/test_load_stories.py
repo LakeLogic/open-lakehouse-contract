@@ -14,7 +14,11 @@ pytest.importorskip("deltalake", reason="deltalake not installed")
 
 from load_stories import STORIES, Place, run_story  # noqa: E402
 
-ENGINES = [e.strip() for e in os.environ.get("OLC_CONFORMANCE_ENGINES", "polars,duckdb").split(",") if e.strip()]
+ENGINES = [
+    e.strip()
+    for e in os.environ.get("OLC_CONFORMANCE_ENGINES", "polars,duckdb").split(",")
+    if e.strip()
+]
 
 
 def _spark():
@@ -27,9 +31,14 @@ def _spark():
     builder = (
         SparkSession.builder.master("local[2]")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
-        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .config(
+            "spark.sql.catalog.spark_catalog",
+            "org.apache.spark.sql.delta.catalog.DeltaCatalog",
+        )
         .config("spark.sql.shuffle.partitions", "1")
-        .config("spark.databricks.delta.snapshotPartitions", "1")  # 50 by default: slow on tiny tables
+        .config(
+            "spark.databricks.delta.snapshotPartitions", "1"
+        )  # 50 by default: slow on tiny tables
         .config("spark.sql.warehouse.dir", tempfile.mkdtemp())
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.enabled", "false")
@@ -42,4 +51,6 @@ def _spark():
 def test_story(name, engine, tmp_path):
     spark = _spark() if engine == "spark" else None
     wrong = run_story(STORIES[name], Place(engine, tmp_path / "s", spark))
-    assert not wrong, f"{STORIES[name]['about']}\n" + json.dumps(wrong, indent=1, default=str)
+    assert not wrong, f"{STORIES[name]['about']}\n" + json.dumps(
+        wrong, indent=1, default=str
+    )

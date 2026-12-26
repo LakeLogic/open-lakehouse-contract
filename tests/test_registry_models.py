@@ -442,7 +442,9 @@ class SourceRetentionTests(unittest.TestCase):
     def test_source_period_is_accepted_in_both_forms(self) -> None:
         for period in ("P6Y", "6y", "P90D"):
             with self.subTest(period=period):
-                load_strict_domain({"domain": "d", "retention": {"source": period, "bronze": "P7D"}})
+                load_strict_domain(
+                    {"domain": "d", "retention": {"source": period, "bronze": "P7D"}}
+                )
 
     def test_a_source_period_that_is_not_a_duration_is_refused_by_name(self) -> None:
         for bad in ("six years", "P", "PT", 6):
