@@ -16,6 +16,8 @@ from typing import Any, Union
 import yaml
 from jsonschema import Draft202012Validator
 
+from .authoring import authoring_errors, right_place, suggest
+
 MAX_SCHEMA_BYTES = 10 * 1024 * 1024
 SCHEMA_TIMEOUT_SECONDS = 10
 
@@ -115,12 +117,60 @@ UniqueKeyLoader.add_constructor(
 
 
 def errors_for(doc: Any, validator: Draft202012Validator) -> list[str]:
-    errs = sorted(validator.iter_errors(doc), key=lambda e: list(e.path))
-    out = []
-    for e in errs:
-        loc = ".".join(str(p) for p in e.path) or "<root>"
-        out.append(f"{loc}: {e.message}")
-    return out
+    """What is wrong with ``doc``: the schema's errors in plain words, then the settings a runtime
+    would ignore (``olc.authoring``)."""
+    out: list[str] = []
+    for e in sorted(validator.iter_errors(doc), key=lambda e: list(e.path)):
+        out += [m for m in _explain(e, validator.schema) if m not in out]
+    return out + [m for m in authoring_errors(doc) if m not in out]
+
+
+def _branch_fit(errors: list, base: int) -> tuple:
+    """How far a value is from one branch of an ``anyOf``: a branch of the wrong type is furthest,
+    then the one with the most errors at the value itself."""
+    here = [e for e in errors if len(e.absolute_path) == base]
+    return (any(e.validator == "type" for e in here), len(here), len(errors))
+
+
+def _explain(error: Any, root: dict) -> list[str]:
+    """A schema error as sentences that name the key and, when one is close, the right one."""
+    if error.validator in ("anyOf", "oneOf") and error.context:
+        # "Not valid under any of the given schemas" says nothing. Report the branch that the
+        # author most likely meant: the one with the fewest errors.
+        branches: dict[Any, list] = {}
+        for sub in error.context:
+            branches.setdefault(sub.schema_path[0], []).append(sub)
+        base = len(error.absolute_path)
+        best = min(branches.values(), key=lambda errs: _branch_fit(errs, base))
+        return list(dict.fromkeys(m for sub in best for m in _explain(sub, root)))
+    loc = ".".join(str(p) for p in error.absolute_path) or "<root>"
+    if error.validator == "additionalProperties" and isinstance(error.instance, dict):
+        known = list(error.schema.get("properties") or {})
+        return [
+            f"{loc}: `{key}` is not a key here."
+            + (
+                right_place(loc, key)
+                or suggest(key, known)
+                + (f" Keys: {', '.join(known)}." if len(known) <= 12 else "")
+            )
+            for key in error.instance
+            if key not in known
+        ]
+    if error.validator == "required":
+        missing = [k for k in error.validator_value if k not in (error.instance or {})]
+        return [f"{loc}: `{k}` is required and missing." for k in missing]
+    if error.validator in ("enum", "const"):
+        allowed = (
+            error.validator_value
+            if error.validator == "enum"
+            else [error.validator_value]
+        )
+        return [
+            f"{loc}: `{error.instance}` is not a value this key takes. "
+            f"Use one of: {', '.join(map(str, allowed))}."
+            + suggest(error.instance, [str(a) for a in allowed])
+        ]
+    return [f"{loc}: {error.message}"]
 
 
 def validate_file(path: Path, validator: Draft202012Validator) -> dict[str, Any]:

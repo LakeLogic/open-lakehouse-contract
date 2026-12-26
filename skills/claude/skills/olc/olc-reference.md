@@ -1,6 +1,6 @@
 # Open Lakehouse Contract — format reference
 
-Generated from `schema/open-lakehouse-contract.schema.json` (sha `3ebb7fb2543c`). Do not
+Generated from `schema/open-lakehouse-contract.schema.json` (sha `12631c71484f`). Do not
 edit by hand: run `python scripts/generate_reference.py`. When writing or changing a
 contract, use ONLY the keys below, then validate with `olc validate <path>`.
 
@@ -253,24 +253,24 @@ Source acquisition settings.
 | `path` | string (nullable) |  |
 | `format` | "csv" \| "tsv" \| "json" \| "ndjson" \| "jsonl" \| "xml" \| "xlsx" \| "xls" \| "excel" \| "fixed_width" \| "avro" \| "parquet" \| "delta" \| "iceberg" \| "pdf" \| "docx" \| "pptx" \| "html" \| "image" (nullable) | How the files are parsed. One of: `csv`: Delimited text (comma by default; see `delimiter`). `.csv` / `.tsv` files.; `tsv`: Tab-separated text: `csv` with a tab delimiter.; `json`: JSON: one document per file, or one per line (see `multiline`).; `ndjson`: Newline-delimited JSON: one document per line (`.ndjson`).; `jsonl`: Same as `ndjson` (`.jsonl`).; `xml`: XML: one row per record element (see `row_tag`).; `xlsx`: Excel workbook (`.xlsx`).; `xls`: Legacy Excel workbook (`.xls`).; `excel`: Excel workbook, `.xlsx` or `.xls`.; `fixed_width`: Fixed-width text: each field at a fixed position (see `columns` or field `range`).; `avro`: Avro container files (`.avro`).; `parquet`: Parquet files.; `delta`: A Delta table.; `iceberg`: An Iceberg table.; `pdf`: PDF documents, for `extraction`.; `docx`: Word documents, for `extraction`.; `pptx`: PowerPoint documents, for `extraction`.; `html`: HTML pages, for `extraction`.; `image`: Images, for `extraction`. |
 | `options` | CsvOptions \| ExcelOptions \| JsonOptions \| XmlOptions \| FixedWidthOptions \| AvroOptions \| ParquetOptions \| TableOptions \| DocumentOptions \| DatabaseOptions \| MongoDbOptions \| SftpOptions \| KafkaOptions \| EventHubsOptions \| DeltaStreamOptions \| IcebergStreamOptions \| FileStreamOptions \| KinesisStreamOptions \| PubSubStreamOptions (nullable) | Settings for reading this source. Which keys are allowed depends on the source: `type: stream` + `kind` (KafkaOptions / EventHubsOptions), `type: database` (DatabaseOptions, or MongoDbOptions for a mongodb:// path), `type: sftp` (SftpOptions plus the format's options), otherwise `format` (CsvOptions, ExcelOptions, JsonOptions, XmlOptions, FixedWidthOptions, AvroOptions, ParquetOptions, TableOptions, DocumentOptions). Unknown keys are rejected; a credential must be `env:VAR`. |
-| `load_mode` | string | default `"full"` |
+| `load_mode` | string | default `"full"` · `full`: every run reads all of the source. `incremental`: only the rows or files not loaded yet; the first run reads everything, however old. `cdc`: a change feed with inserts, updates and deletes. |
 | `pattern` | string (nullable) |  |
-| `watermark_field` | string (nullable) |  |
+| `watermark_field` | string (nullable) | Source column that says what is new: a time, a date, a rising number or an ISO time held as text. A row is new when its value is strictly greater than the newest one already loaded. A row more than 14 hours in the future waits until its time comes. |
 | `cdc_op_field` | string (nullable) |  |
 | `cdc_delete_values` | list[string] |  |
 | `cdc_timestamp_field` | string (nullable) |  |
 | `dlt` | DltSourceConfig (nullable) |  |
 | `partition` | SourcePartition (nullable) |  |
 | `empty_behavior` | "skip" \| "fail" (nullable) |  |
-| `watermark_strategy` | string (nullable) | default `"max_target"` |
+| `watermark_strategy` | string (nullable) | default `"max_target"` · Where the newest loaded value is read from. `max_target` (default): the target table. `pipeline_log`: the run log. `lookback`: no bookmark, a rolling window (`lookback`). `date_range`: `from_date` to `to_date`. `manifest`: a JSON list of days already loaded. `delta_version`: the source table's version (Spark only). |
 | `target_path` | string (nullable) |  |
-| `lookback` | string (nullable) |  |
-| `from_date` | string (nullable) |  |
-| `to_date` | string (nullable) |  |
+| `lookback` | string (nullable) | Rolling window re-read on every run to pick up late rows, for example `7 days` or `3 hours`. Use it with `materialization.strategy: merge`: an append would add the same rows each run. |
+| `from_date` | string (nullable) | First day read by `watermark_strategy: date_range`, included. |
+| `to_date` | string (nullable) | Last day read by `watermark_strategy: date_range`, included in full. |
 | `pipeline_log_table` | string (nullable) |  |
 | `pipeline_name` | string (nullable) |  |
 | `manifest_path` | string (nullable) |  |
-| `watermark_date_parts` | list[string] \| map[string → string] (nullable) |  |
+| `watermark_date_parts` | list[string] \| map[string → string] (nullable) | Year, month and (optional) day columns that together say what is new, when the source has no single date column. A list in that order, or `{year: col, month: col, day: col}`. |
 | `partition_filters` | object (free-form) |  |
 | `flatten_nested` | boolean \| list[string] | default `false` |
 | `post_ingestion` | PostIngestionConfig (nullable) |  |

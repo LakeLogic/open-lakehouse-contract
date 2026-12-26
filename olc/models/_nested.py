@@ -12,7 +12,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union, get_args
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class Info(BaseModel):
@@ -260,24 +267,53 @@ class SourceConfig(BaseModel):
     path: Optional[str] = None
     format: Optional[str] = None
     options: Optional[Dict[str, Any]] = None
-    load_mode: str = "full"
+    load_mode: str = Field(
+        default="full",
+        description="`full`: every run reads all of the source. `incremental`: only the rows or files not loaded yet; "
+        "the first run reads everything, however old. `cdc`: a change feed with inserts, updates and deletes.",
+    )
     pattern: Optional[str] = None
-    watermark_field: Optional[str] = None
+    watermark_field: Optional[str] = Field(
+        default=None,
+        description="Source column that says what is new: a time, a date, a rising number or an ISO time held as text. "
+        "A row is new when its value is strictly greater than the newest one already loaded. "
+        "A row more than 14 hours in the future waits until its time comes.",
+    )
     cdc_op_field: Optional[str] = None
     cdc_delete_values: List[str] = Field(default_factory=list)
     cdc_timestamp_field: Optional[str] = None
     dlt: Optional[DltSourceConfig] = None
     partition: Optional[SourcePartition] = None
     empty_behavior: Optional[Literal["skip", "fail"]] = None
-    watermark_strategy: Optional[str] = "max_target"
+    watermark_strategy: Optional[str] = Field(
+        default="max_target",
+        description="Where the newest loaded value is read from. `max_target` (default): the target table. "
+        "`pipeline_log`: the run log. `lookback`: no bookmark, a rolling window (`lookback`). "
+        "`date_range`: `from_date` to `to_date`. `manifest`: a JSON list of days already loaded. "
+        "`delta_version`: the source table's version (Spark only).",
+    )
     target_path: Optional[str] = None
-    lookback: Optional[str] = None
-    from_date: Optional[str] = None
-    to_date: Optional[str] = None
+    lookback: Optional[str] = Field(
+        default=None,
+        description="Rolling window re-read on every run to pick up late rows, for example `7 days` or `3 hours`. "
+        "Use it with `materialization.strategy: merge`: an append would add the same rows each run.",
+    )
+    from_date: Optional[str] = Field(
+        default=None,
+        description="First day read by `watermark_strategy: date_range`, included.",
+    )
+    to_date: Optional[str] = Field(
+        default=None,
+        description="Last day read by `watermark_strategy: date_range`, included in full.",
+    )
     pipeline_log_table: Optional[str] = None
     pipeline_name: Optional[str] = None
     manifest_path: Optional[str] = None
-    watermark_date_parts: Optional[Union[List[str], Dict[str, str]]] = None
+    watermark_date_parts: Optional[Union[List[str], Dict[str, str]]] = Field(
+        default=None,
+        description="Year, month and (optional) day columns that together say what is new, when the source has no "
+        "single date column. A list in that order, or `{year: col, month: col, day: col}`.",
+    )
     partition_filters: Dict[str, Any] = Field(default_factory=dict)
     flatten_nested: Union[bool, List[str]] = False
     post_ingestion: Optional[PostIngestionConfig] = None
@@ -1308,8 +1344,7 @@ class FieldDefinition(BaseModel):
             unknown = sorted(k for k in self.value_names if str(k) not in allowed)
             if unknown:
                 raise ValueError(
-                    f"field '{self.name}': value_names names {', '.join(unknown)}, "
-                    "which are not in its accepted_values"
+                    f"field '{self.name}': value_names names {', '.join(unknown)}, which are not in its accepted_values"
                 )
         return self
 
@@ -1357,8 +1392,14 @@ class LateMembers(BaseModel):
     @field_validator("auto_days", mode="before")
     @classmethod
     def _positive(cls, v: Any) -> Any:
-        if isinstance(v, bool) or (isinstance(v, int) and v < 1) or (isinstance(v, str) and v != "all"):
-            raise ValueError("late_members.auto_days must be a whole number of days (1 or more) or 'all'")
+        if (
+            isinstance(v, bool)
+            or (isinstance(v, int) and v < 1)
+            or (isinstance(v, str) and v != "all")
+        ):
+            raise ValueError(
+                "late_members.auto_days must be a whole number of days (1 or more) or 'all'"
+            )
         return v
 
 
@@ -1715,8 +1756,7 @@ class Materialization(BaseModel):
                 )
             if str(self.strategy or "").lower() == "scd2":
                 raise ValueError(
-                    "materialization.format: database does not support strategy scd2 yet; "
-                    "use format: dlt for SCD2"
+                    "materialization.format: database does not support strategy scd2 yet; use format: dlt for SCD2"
                 )
         return self
 

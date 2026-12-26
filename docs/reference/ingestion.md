@@ -282,24 +282,51 @@ Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOpti
 
 ```yaml
 source:
-  load_mode: incremental       # full | incremental
+  load_mode: incremental              # full | incremental | cdc
+  watermark_field: updated_at         # what says a row is new
+  watermark_strategy: max_target      # where the last loaded value is read from
+```
+
+Late rows, read again from a rolling window. Pair it with `strategy: merge`:
+
+```yaml
+source:
+  load_mode: incremental
   watermark_field: updated_at
-  watermark_strategy: append
-  watermark_date_parts: [year, month, day]   # for date-partitioned watermarks
-  lookback: "3d"               # re-read a trailing window to catch late data
-  from_date: "2026-01-01"      # explicit bounds (backfill / bounded reprocess)
-  to_date:   "2026-01-31"
+  watermark_strategy: lookback
+  lookback: "3 days"
+```
+
+A date held in separate columns:
+
+```yaml
+source:
+  load_mode: incremental
+  watermark_date_parts: [year, month, day]
 ```
 
 | Field | Purpose |
 |---|---|
-| `load_mode` | `full` (read everything) or `incremental` (only new/changed). |
-| `watermark_field` | The column the watermark tracks. |
-| `watermark_strategy` | How the watermark advances (e.g. append-only vs upsert semantics). |
-| `watermark_date_parts` | For date-part watermarks — the parts that form the boundary. |
-| `lookback` | A trailing window re-read every run to capture late-arriving data. |
-| `from_date` / `to_date` | Explicit bounds for backfills or bounded reprocessing. |
+| `load_mode` | `full` (read everything), `incremental` (only what is new) or `cdc` (a change feed). |
+| `watermark_field` | The column that says what is new: a time, a date, a rising number, or an ISO time held as text. |
+| `watermark_strategy` | Where the last loaded value comes from: `max_target` (the target table, default), `pipeline_log` (the run log), `lookback`, `date_range`, `manifest` or `delta_version` (Spark). |
+| `watermark_date_parts` | Year, month and day columns, when no single column holds the date. |
+| `lookback` | A rolling window read again on every run, such as `7 days` or `3 hours`. |
+| `from_date` / `to_date` | The window for `date_range`. Both days are included in full. |
 | `pipeline_log_table` / `pipeline_name` | Where the watermark/run state is persisted. |
+
+### What counts as new
+
+A conforming runtime gives the same answer on every engine:
+
+- **The first run reads everything**, however old, because the target holds nothing yet.
+- **After that, a row is new when its watermark is strictly greater** than the newest one loaded, compared as a time, a date or a number and never as text. Running again with nothing new adds nothing.
+- **A late row is not new.** A row at or before the last loaded value is left alone. Use `lookback` with `strategy: merge`, or run the past days again.
+- **A row dated in the future waits** until its time comes. Loaded early, it would hide every later row. The 14 hours that local times can run ahead of UTC are allowed.
+- **A time with no time zone is UTC.**
+- **The target may not keep the watermark column**, as in a summary by day. The runtime then uses the run log, so name one in `metadata`.
+
+These rules are executable: `conformance/load_stories.py` runs several loads in a row and states the rows a table must hold after each.
 
 !!! note "Incremental needs a persisted watermark"
     Incremental mode reads the last watermark from run state. Runners that read the whole input each time (e.g. a demo that reloads a landing zone) set `LAKELOGIC_SKIP_INCREMENTAL_CHECK=1` to bypass the watermark requirement.

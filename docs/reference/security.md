@@ -44,15 +44,16 @@ model:
 
 ## Masking strategies
 
-`masking` selects how a sensitive value is obscured. Common strategies:
+`masking` selects how a sensitive value is obscured. The field must also be `pii`, `phi` or
+`sensitive`, and any other value is refused: a misspelled one must never leave data unmasked.
 
 | Value | Effect |
 |---|---|
 | `partial` | Reveal part, hide the rest (`a***@example.com`). Combine with `masking_format` for realistic output. |
 | `hash` | One-way hash (deterministic — joins still work, values are opaque). |
 | `redact` | Replace with a fixed token (`***`). |
-| `tokenize` | Replace with a token backed by `pii_vault` (reversible only via the vault). |
-| `null` | Null the value entirely. |
+| `encrypt` | Encrypt it, reversible with the key in `LAKELOGIC_PII_KEY`. Without that key the run stops. |
+| `nullify` | Null the value entirely. |
 
 ## Masking is lineage-aware
 

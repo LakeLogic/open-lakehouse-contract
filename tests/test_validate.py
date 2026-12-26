@@ -51,7 +51,7 @@ class ValidateCommandTests(unittest.TestCase):
         path = self.write("invalid.olc.yaml", VALID_CONTRACT + "qualitty: {}\n")
         code, output = self.run_validate(str(path))
         self.assertEqual(code, 1)
-        self.assertIn("Additional properties", output)
+        self.assertIn("is not a key here", output)
 
     def test_duplicate_yaml_key_is_rejected(self) -> None:
         path = self.write("duplicate.olc.yaml", VALID_CONTRACT + "version: 2.0.0\n")

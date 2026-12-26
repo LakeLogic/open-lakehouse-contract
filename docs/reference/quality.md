@@ -129,7 +129,8 @@ A dataset rule is an **aggregate** SQL assertion over the whole good dataset —
 
 - `severity: critical | high | medium | low` — how much the rule matters. A failed rule is reported at every level.
 - `fail_pipeline_on_dataset_error: true` (on the `quality` block) — a failed dataset rule, at any severity, **aborts the whole run**, so a bad aggregate never publishes.
-- `must_be_between` / `must_be_greater_than` / `must_be_less_than` — bound the scalar the rule's SQL returns (else the SQL should return a boolean).
+- `must_be_between` / `must_be_greater_than` / `must_be_less_than` — bound the scalar the rule's SQL returns. When more than one is set, all must hold. Without one, the SQL must return true or false: a rule that returns a number and has no limit **fails**, because nothing says what a good number is.
+- `row_count_between` and `null_ratio` limits are inclusive: `min: 10` passes with 10 rows, and `max: 0` means "never empty".
 - **NULL result:** a rule whose `WHERE` matches no rows (`SELECT SUM(amount) FROM source WHERE amount < 0` on a clean batch) **passes** — nothing broke it. Rows that match but still give NULL **fail**: the value is unmeasured, not fine.
 - `on_dataset_failure: quarantine` + `quarantine_scope: [symbol]` — set aside only the failing groups; the rest is written. A NULL (or NaN) scope value is a group of its own.
 

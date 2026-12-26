@@ -17,7 +17,7 @@ service_levels:
   row_count:
     min_rows: 1000
     max_rows: 5000000
-    check_field: order_date
+    check_field: counts_good  # the default: rows that passed
     skip_reprocess_days: 2
     description: "Daily volume sanity."
 ```
@@ -28,7 +28,7 @@ How recent the data must be. Shorthand as a duration string (`"6h"`), or the ful
 
 | `ServiceLevelObjective` | Purpose |
 |---|---|
-| `threshold` | The bound (a duration like `6h`, or a number). |
+| `threshold` | The bound: a duration such as `6h`, `90 minutes` or `2 days`. |
 | `field` | The column measured against `now()`. |
 | `description` | Human explanation, surfaced on breach. |
 
@@ -42,8 +42,8 @@ Volume expectations, with reprocess-awareness:
 
 | Field | Purpose |
 |---|---|
-| `min_rows` / `max_rows` | Acceptable row-count band. |
-| `check_field` | Column scoping the count (e.g. per-day). |
+| `min_rows` / `max_rows` | Acceptable row-count band, both inclusive. Give at least one. |
+| `check_field` | Which of the run's counts to check: `counts_good` (default), `counts_bad` or `counts_source`. |
 | `skip_reprocess_days` | Don't alarm on recent days still being backfilled. |
 | `description` | Human explanation. |
 

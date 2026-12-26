@@ -243,6 +243,13 @@ schema_policy:
 | `evolution` | `strict` / `append` / `merge` / `overwrite` / `compatible` / `allow` | How much schema change is tolerated on write. `strict` rejects any change; `compatible` allows safe additions; `allow` (the default) allows anything. |
 | `unknown_fields` | `quarantine` / `drop` / `allow` | What to do with columns not in the contract — route to quarantine, silently drop, or pass through. |
 
+What happens when a later load has a different shape:
+
+- **A column added to the contract** is added to the table; rows loaded earlier read it as null. `strict` refuses it.
+- **A column the source stops sending** stays in the table; new rows read it as null.
+- **Columns in another order** are matched by name.
+- **A changed type** is refused with nothing written, because every stored row would need rewriting.
+
 ## Unknown dimension members
 
 `unknown_member` configures the placeholder row used when a fact references a dimension key that doesn't exist yet (the classic `-1 / "Unknown"` member), so facts never lose rows to a missing lookup.

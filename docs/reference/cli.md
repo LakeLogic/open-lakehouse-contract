@@ -40,6 +40,13 @@ Discovery **fails when no contracts are found**, so a mistyped path can't let a 
 pass silently — use `--allow-empty` only when an empty directory is genuinely expected.
 The YAML loader also rejects duplicate keys rather than silently keeping the last one.
 
+It checks values as well as shape: a misspelled key, column type, masking value, rule key or
+duration fails, and the message names the right one:
+
+```text
+quality.row_rules[0].range: `minimum` is not a key of `range`, so it is ignored. Its keys are: field, min, max, inclusive. Did you mean `min`?
+```
+
 Point at a specific schema (a pinned version, or a URL) with `--schema`:
 
 ```bash
