@@ -29,8 +29,15 @@ conformance/
 │   ├── seed.jsonl         # prior target state (materialisation cases)
 │   └── expected/          # accepted.jsonl / quarantined.jsonl / target.jsonl
 ├── runner/                # ExecutionResult, adapter protocol, normaliser, harness
+├── load_stories.py        # several loads in a row, with the rows expected after each
+├── test_load_stories.py   # runs every story × every engine
 └── test_conformance.py    # runs every case × every core adapter
 ```
+
+A case checks one run. A **load story** checks what a table holds after many: old history, a new day,
+the same run again, a late row, a past day run again, deletes, a run that stops halfway, and columns
+that appear, disappear or change type. `load_stories.py` needs only the runtime and the engine, so a
+Fabric or Databricks notebook can run it as it is.
 
 ## Running
 

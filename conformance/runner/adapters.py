@@ -806,6 +806,12 @@ class SparkAdapter(LakeLogicAdapter):
     _spark = None  # cached session (JVM startup is expensive)
     _iceberg_warehouse = None
 
+    def _make_processor(self, DataProcessor, case: ConformanceCase):
+        """Start the Delta-enabled session before Core looks for one. A source case builds no
+        frame, so run on its own it left Core to start a plain session that cannot read Delta."""
+        self._session()
+        return super()._make_processor(DataProcessor, case)
+
     def _iceberg_catalog_target(self, case: ConformanceCase) -> tuple:
         """Spark writes Iceberg through its session catalog `olc` (a Hadoop warehouse); the
         contract needs no catalog settings."""
