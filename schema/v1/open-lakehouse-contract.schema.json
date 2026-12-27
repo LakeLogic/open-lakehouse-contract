@@ -2526,6 +2526,20 @@
       "additionalProperties": false,
       "description": "One declared metric.",
       "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{1,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A name for links that never changes, e.g. `revenue`, so `name` can. Needed only when a goal uses the metric.",
+          "title": "Id"
+        },
         "name": {
           "description": "The business name, e.g. `Revenue`.",
           "minLength": 1,
