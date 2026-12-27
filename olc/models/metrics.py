@@ -32,6 +32,7 @@ __all__ = [
     "metric_sql",
     "parts_from_expression",
     "derived_additivity",
+    "METRIC_ID_PATTERN",
     "AGGREGATIONS",
     "DIALECTS",
 ]
@@ -44,6 +45,9 @@ AGGREGATIONS = ("sum", "count", "count_distinct", "avg", "min", "max")
 #: The platforms an expression must translate to (sqlglot dialect names).
 DIALECTS = ("databricks", "tsql", "snowflake", "duckdb")
 
+#: Lower case, digits and underscores, as a data product id.
+METRIC_ID_PATTERN = r"^[a-z][a-z0-9_]{1,62}$"
+
 _PART_KEYS = ("aggregation", "expr", "filter", "numerator", "denominator")
 
 
@@ -52,6 +56,12 @@ class Metric(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    id: Optional[str] = Field(
+        None,
+        pattern=METRIC_ID_PATTERN,
+        description="A name for links that never changes, e.g. `revenue`, so `name` can. Needed only "
+        "when a goal uses the metric.",
+    )
     name: str = Field(
         ..., min_length=1, description="The business name, e.g. `Revenue`."
     )
@@ -431,7 +441,7 @@ def metric_problems(
 ) -> List[str]:
     """Every problem with a ``metrics:`` block, each naming the metric and the missing name.
 
-    Always: names unique; one form (parts or expression); every column named is a field; every
+    Always: names and ids unique; one form (parts or expression); every column named is a field; every
     metric named (in an expression, numerator or denominator) is declared here; no metric refers
     to itself; ``expr`` is not an aggregate; declared additivity agrees with the parts.
     When sqlglot is installed: ``expr``, ``filter`` and ``expression`` translate to every platform.
@@ -452,6 +462,9 @@ def metric_problems(
         if n.lower() in seen:
             problems.append(f"metric '{n}' is declared more than once")
         seen.add(n.lower())
+    ids = [str(m["id"]) for m in items if m.get("id")]
+    for i in sorted({i for i in ids if ids.count(i) > 1}):
+        problems.append(f"metric id '{i}' is used by more than one metric")
     declared = {n.lower(): n for n in names if n}
     refs: Dict[str, Set[str]] = {}
     for m, n in zip(items, names):

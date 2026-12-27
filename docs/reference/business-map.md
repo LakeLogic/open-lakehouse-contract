@@ -52,7 +52,7 @@ story:                                    # optional · the business process, in
 | `story.steps[].kind` | `step` (default), `branch` (an alternative to the steps sharing its `after`), `gap` (a step the business has that no contract records yet). |
 
 Validation checks that story step ids are unique, that every `after` names a step in the story, and that every
-`actor` is one of `actors`. `concepts`, `relationships` and `story` are **domain-only**: a `_system.yaml` does not
+`actor` is one of `actors`. `concepts`, `relationships`, `story` and [`goals`](#goals) are **domain-only**: a `_system.yaml` does not
 declare them.
 
 ## Shared conditions
@@ -86,6 +86,52 @@ quality:
 dataset, `meets` is true when the row's reference finds a row that meets it; a row with no reference, or one that finds
 nothing, does not. Where that column has another name, say so: `meets('Tenancy.active', 'tenant_ref')`. A name that is
 not defined is an error in that rule, never a pass.
+
+## Goals
+
+A goal says where an agreed metric should get to, and by when. *From October to March, at least 97% of finished repairs
+are on time.*
+
+```yaml
+# _domain.yaml
+goals:
+  - id: repairs_on_time
+    name: Repairs are finished on time
+    description: Tenants get their repairs done within the agreed time.
+    metric: gold_fact_repair_job.repairs_on_time_rate     # <dataset>.<metric id>
+    at_least: 0.97
+    from: 2026-10-01
+    by: 2027-03-31
+    guardrails:                                            # optional
+      - metric: gold_fact_repair_job.repairs_open_overdue
+        at_most: 10
+        period: all
+```
+
+```yaml
+# gold_fact_repair_job.yaml
+metrics:
+  - id: repairs_on_time_rate                               # never changes, so the name can
+    name: Repairs completed on time rate
+    type: ratio
+    numerator: Repairs completed on time
+    denominator: Repairs completed
+```
+
+| Field | Rules |
+|---|---|
+| `id` | Never changes, and is unique in the domain. The next period keeps it and changes the dates and the limit. |
+| `metric` | The dataset, a dot, then the metric's `id`. A metric needs an `id` only when a goal uses it. |
+| `at_least`, `at_most` | One of them, never both, in the metric's own unit: 97% is `0.97`. |
+| `from`, `by` | The first and last day that count, both included. The metric's `date_column` decides which rows fall in them. |
+| `guardrails[]` | What must stay true meanwhile: a `metric` and one limit. Missing one never makes the goal missed; it is shown beside the result. |
+| `guardrails[].period` | `goal` (default) uses the goal's dates. `all` counts every row whatever its date, such as repairs that are still open. |
+
+A goal has no owner of its own: the domain's `business_owner` answers for it. It has no status either. Whether it is met,
+and past results, belong to the platform, because a status in a file goes out of date.
+
+Validation reads one file at a time, so it cannot tell that the metric exists. A platform should check that when a change
+is reviewed.
 
 ## Referencing a concept from a contract
 

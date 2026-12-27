@@ -205,6 +205,13 @@ concepts:
     also_called: [ride, fct_trip]        # keep the old technical name when renaming
 relationships:
   - {from: Rider, verb: books, to: Trip, cardinality: one_to_many}   # or unknown — never guess
+goals:                                   # where an agreed metric should get to, and by when
+  - id: trips_completed                  # never changes; `name` may
+    name: Trips are completed
+    metric: fct_trip.completion_rate     # <dataset>.<metric id>, not the metric's name
+    at_least: 0.95                       # or at_most, never both; in the metric's own unit
+    from: 2027-01-01
+    by: 2027-06-30
 ```
 
 ```yaml
@@ -218,8 +225,10 @@ model:
 
 - Concepts, links and names you infer are **suggestions**. Propose them as a change to
   `_domain.yaml` for a person to merge; never write them as agreed.
-- When editing `_domain.yaml`, change only `concepts:` / `relationships:` / `story:` and
-  leave comments, headers and the rest of the file untouched.
+- When editing `_domain.yaml`, change only `concepts:` / `relationships:` / `story:` / `goals:`
+  and leave comments, headers and the rest of the file untouched.
+- A goal holds only what was agreed: no owner (the domain's `business_owner` answers for it), no
+  status and no current figure. Give the metric it uses an `id`. Never invent the limit or the dates.
 - A date dimension (`date_key`) is not a business relationship; do not link concepts
   through it.
 """

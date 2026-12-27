@@ -1070,6 +1070,76 @@ class BusinessStory(_Base):
         return steps
 
 
+#: ``goal`` — the goal's own dates; ``all`` — every row, whatever its date.
+GuardrailPeriod = Literal["goal", "all"]
+
+#: ``<dataset>.<metric id>``: the metric's contract, then the metric's ``id`` in it.
+METRIC_REF_PATTERN = r"^[A-Za-z0-9_-]+\.[a-z][a-z0-9_]{1,62}$"
+
+
+class _Limit(_Base):
+    """A metric and the one figure it has to stay on the right side of."""
+
+    #: ``<dataset>.<metric id>``, e.g. ``gold_fact_repair_job.repairs_on_time_rate``.
+    metric: str
+    #: The metric must be this or more, in its own unit: 97% is ``0.97``.
+    at_least: Optional[float] = None
+    #: The metric must be this or less.
+    at_most: Optional[float] = None
+
+    def problems(self) -> List[str]:
+        found = []
+        if not re.match(METRIC_REF_PATTERN, self.metric):
+            found.append(
+                f"metric '{self.metric}' must be written <dataset>.<metric id>, "
+                "e.g. gold_fact_repair_job.repairs_on_time_rate"
+            )
+        if (self.at_least is None) == (self.at_most is None):
+            found.append("needs one limit: at_least or at_most, not both")
+        return found
+
+
+class GoalGuardrail(_Limit):
+    """What must stay true while the goal is chased. Missing one never makes the goal missed."""
+
+    #: ``all`` for what is open today, whenever it began.
+    period: GuardrailPeriod = "goal"
+
+
+class BusinessGoal(_Limit):
+    """Where an agreed metric should get to, and by when.
+
+    It holds only what was agreed. The current figure, whether the goal is met and past results
+    belong to the platform, so there is no status to keep up to date here, and no owner: the
+    domain's ``business_owner`` answers for it.
+    """
+
+    #: Never changes. The next period keeps it and changes the dates and the limit.
+    id: str = Field(pattern=PRODUCT_ID_PATTERN)
+    name: str
+    description: Optional[str] = None
+    #: The first and last day that count, both included, by the metric's ``date_column``.
+    from_: date = Field(alias="from")
+    by: date
+    guardrails: List[GoalGuardrail] = Field(default_factory=list)
+
+    @field_validator("guardrails", mode="before")
+    @classmethod
+    def _declared_but_empty_is_empty(cls, value: Any) -> Any:
+        return [] if value is None else value
+
+    @model_validator(mode="after")
+    def _hangs_together(self) -> "BusinessGoal":
+        found = self.problems()
+        if self.by <= self.from_:
+            found.append("by must be after from")
+        for g in self.guardrails:
+            found += [f"guardrail: {p}" for p in g.problems()]
+        if found:
+            raise ValueError(f"goal '{self.id}': {'; '.join(found)}")
+        return self
+
+
 # ── The documents ─────────────────────────────────────────────────────────────
 
 
@@ -1156,13 +1226,23 @@ class OLCDomainV1(_RegistryDocument):
     relationships: List[BusinessRelationship] = Field(default_factory=list)
     #: Business map: the agreed business story (actors and ordered steps). Domain-only.
     story: Optional[BusinessStory] = None
+    #: Where the domain's agreed metrics should get to, and by when. Domain-only.
+    goals: List[BusinessGoal] = Field(default_factory=list)
 
-    @field_validator("concepts", "relationships", mode="before")
+    @field_validator("concepts", "relationships", "goals", mode="before")
     @classmethod
     def _business_map_declared_but_empty(cls, value: Any, info: Any) -> Any:
         if value is not None:
             return value
         return {} if info.field_name == "concepts" else []
+
+    @field_validator("goals")
+    @classmethod
+    def _goal_ids_are_unique(cls, value: List[BusinessGoal]) -> List[BusinessGoal]:
+        dupes = _duplicate_ids(value)
+        if dupes:
+            raise ValueError(f"goal id declared more than once: {', '.join(dupes)}")
+        return value
 
     @field_validator("products")
     @classmethod
