@@ -544,9 +544,11 @@ def _write_iceberg(rows: list[dict], directory: Path) -> str:
     data = _typed_frame(rows).to_arrow()
     table = catalog.create_table("conformance.source", schema=data.schema)
     table.append(data)
-    from urllib.parse import unquote, urlparse
+    from urllib.parse import urlparse
+    from urllib.request import url2pathname
 
-    return str(Path(unquote(urlparse(table.location()).path.lstrip("/"))))
+    # url2pathname drops the slash before a Windows drive and keeps the root slash on Linux.
+    return str(Path(url2pathname(urlparse(table.location()).path)))
 
 
 def _table_name(case) -> str:
