@@ -19,7 +19,7 @@ The contract never changes between these pages. Only the `engine`, the `format`,
 | **[Snowflake](snowflake.md)** | Snowflake SQL | Native tables | ✅ Live — full mesh on a trial, + native Project | [GitHub ↗](https://github.com/LakeLogic/lakelogic-snowflake-data-mesh-lakehouse) |
 | **[BigQuery (GCP)](bigquery.md)** | BigQuery, Spark | BigQuery native, Iceberg | ✅ Live — 11/11 systems; 18 Iceberg tables | *Coming soon* |
 | **[AWS (Glue)](aws.md)** | Spark | Iceberg | ✅ Live — reference + marketplace; one Silver job on Spark 3.5 | *Coming soon* |
-| **[Microsoft Fabric](fabric.md)** | Spark | Delta | ◑ Validated & deploy-ready — assign a capacity | [GitHub ↗](https://github.com/LakeLogic/lakelogic-microsoft-fabric-data-mesh-lakehouse) |
+| **[Microsoft Fabric](fabric.md)** | Spark | Delta | ◑ Validated & deploy-ready — assign a capacity | [GitHub ↗](https://github.com/LakeLogic/lakeride-mobility-microsoft-fabric-governed-lakehouse) |
 
 !!! note "How to read 'scope & status'"
     ✅ **Live** = the contracts were executed on that platform and materialized real tables (scope stated per row). ◑ **Static preview** (Fabric) = validated and deploy-ready; Fabric is capacity-based, so a live run expects an **F-SKU (or trial) capacity assigned to the workspace** — a normal customer prerequisite. Each provider page states exactly what ran — no silent gaps.
