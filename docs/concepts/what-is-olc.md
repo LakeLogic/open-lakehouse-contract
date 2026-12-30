@@ -30,6 +30,7 @@ flowchart TD
 | **Lineage** | `lineage.enabled` — provenance columns on every row |
 | **Materialization** | `strategy` (append / merge / SCD2 / overwrite) + `format` |
 | **SLOs** | `service_levels` — freshness, volume, availability targets |
+| **Metrics** | `metrics`: the agreed name, calculation and business concept of each number |
 | **Keys** | `primary_key` (the business key), surrogate-key generation |
 | **Transformations** | `transformations` — declared SQL steps between source and target |
 
@@ -93,7 +94,7 @@ OLC answers exactly one question:
 
 That question bounds the spec. Schema, quality, PII, lineage, materialization, and SLOs all answer it — they describe *the contracted dataset itself*. The discipline that keeps OLC coherent (and adoptable) is refusing to grow beyond it.
 
-**In scope** — properties of a single contracted dataset: `model` (schema), `quality`, `pii` / masking, `lineage`, `materialization`, `service_levels`, keys, `transformations`, sources, and declared `upstream` / `downstream` edges.
+**In scope** — properties of a single contracted dataset: `model` (schema), `quality`, `pii` / masking, `lineage`, `materialization`, `service_levels`, `metrics`, keys, `transformations`, sources, and declared `upstream` / `downstream` edges.
 
 **Explicit non-goals** — things that belong to *other* tools, not the contract:
 
@@ -103,7 +104,7 @@ That question bounds the spec. Schema, quality, PII, lineage, materialization, a
 | Infrastructure provisioning | Terraform / Pulumi |
 | Dashboards & BI | the consumers (captured as `downstream`, not defined here) |
 | ML models / feature engineering logic | the ML platform |
-| Semantic layer / metrics definitions | dbt / a metrics layer |
+| Metrics query service (time comparisons, conversion metrics, query APIs) | dbt Semantic Layer / Cube / the BI tool. OLC declares what a metric means and how it is calculated; it does not serve queries. See [Using OLC with dbt](with-dbt.md) |
 | Cataloguing & discovery | the catalog (ODCS is the interchange — see [OLC & ODCS](vs-odcs.md)) |
 | Cost governance | FinOps tooling |
 

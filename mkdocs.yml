@@ -62,6 +62,7 @@ nav:
       - Agent-Native: concepts/agent-native.md
       - Agent Workflow: concepts/agent-workflow.md
       - OLC & ODCS: concepts/vs-odcs.md
+      - Using OLC with dbt: concepts/with-dbt.md
   - Providers:
       - Overview (matrix): providers/index.md
       - DuckDB / DuckLake: providers/duckdb-ducklake.md
