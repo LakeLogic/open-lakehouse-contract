@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -676,6 +678,34 @@
     
   
     OLC & ODCS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="with-dbt.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using OLC with dbt
   
 
     
@@ -1877,6 +1907,10 @@
 <td><code>service_levels</code> — freshness, volume, availability targets</td>
 </tr>
 <tr>
+<td><strong>Metrics</strong></td>
+<td><code>metrics</code>: the agreed name, calculation and business concept of each number</td>
+</tr>
+<tr>
 <td><strong>Keys</strong></td>
 <td><code>primary_key</code> (the business key), surrogate-key generation</td>
 </tr>
@@ -1925,7 +1959,7 @@
 <p><strong>What must be true about this dataset and its execution?</strong></p>
 </blockquote>
 <p>That question bounds the spec. Schema, quality, PII, lineage, materialization, and SLOs all answer it — they describe <em>the contracted dataset itself</em>. The discipline that keeps OLC coherent (and adoptable) is refusing to grow beyond it.</p>
-<p><strong>In scope</strong> — properties of a single contracted dataset: <code>model</code> (schema), <code>quality</code>, <code>pii</code> / masking, <code>lineage</code>, <code>materialization</code>, <code>service_levels</code>, keys, <code>transformations</code>, sources, and declared <code>upstream</code> / <code>downstream</code> edges.</p>
+<p><strong>In scope</strong> — properties of a single contracted dataset: <code>model</code> (schema), <code>quality</code>, <code>pii</code> / masking, <code>lineage</code>, <code>materialization</code>, <code>service_levels</code>, <code>metrics</code>, keys, <code>transformations</code>, sources, and declared <code>upstream</code> / <code>downstream</code> edges.</p>
 <p><strong>Explicit non-goals</strong> — things that belong to <em>other</em> tools, not the contract:</p>
 <table>
 <thead>
@@ -1952,8 +1986,8 @@
 <td>the ML platform</td>
 </tr>
 <tr>
-<td>Semantic layer / metrics definitions</td>
-<td>dbt / a metrics layer</td>
+<td>Metrics query service (time comparisons, conversion metrics, query APIs)</td>
+<td>dbt Semantic Layer / Cube / the BI tool. OLC declares what a metric means and how it is calculated; it does not serve queries. See <a href="with-dbt.html">Using OLC with dbt</a></td>
 </tr>
 <tr>
 <td>Cataloguing &amp; discovery</td>

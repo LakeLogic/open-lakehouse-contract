@@ -123,6 +123,7 @@ Found by running LLMs against this file; each one fails validation or lint:
 - [Agent-Native](https://olc.lakelogic.io/concepts/agent-native.html)
 - [Agent Workflow](https://olc.lakelogic.io/concepts/agent-workflow.html)
 - [OLC & ODCS](https://olc.lakelogic.io/concepts/vs-odcs.html)
+- [Using OLC with dbt](https://olc.lakelogic.io/concepts/with-dbt.html)
 
 ## Providers
 
