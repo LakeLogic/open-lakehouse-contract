@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -574,6 +576,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1373,6 +1403,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#replacing-only-some-partitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing only some partitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replacing-everything-held-for-a-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing everything held for a key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#defaults-from-the-system-config" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1849,6 +1901,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#replacing-only-some-partitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing only some partitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replacing-everything-held-for-a-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replacing everything held for a key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#defaults-from-the-system-config" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2002,14 +2076,14 @@
 
 
 <h1 id="materialization-storage">Materialization &amp; Storage</h1>
-<p>Materialization is <strong>declarative convergence</strong>: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The <code>materialization</code> block (<code>Materialization</code>, 18 fields) chooses the write strategy, table format, partitioning, history handling, and delete semantics.</p>
+<p>Materialization is <strong>declarative convergence</strong>: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The <code>materialization</code> block (<code>Materialization</code>) chooses the write strategy, table format, partitioning, history handling, and delete semantics.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Powered by</p>
 <p><code>Materialization</code> is a <strong>Pydantic</strong> model. The write goes through the format's library: <strong>Delta</strong> via <strong>deltalake</strong> (delta-rs) on DuckDB/Polars or <strong>delta-spark</strong> on <strong>PySpark</strong>; <strong>Iceberg</strong> via <strong>pyiceberg</strong> (+ a catalog such as Glue) or the Iceberg Spark framework; <strong>DuckLake</strong> via DuckDB's <strong><code>ducklake</code></strong> extension; plain Parquet via <strong>pyarrow</strong>.</p>
 </div>
 <h2 id="shape">Shape</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span><span class="w">            </span><span class="c1"># append | merge | scd2 | overwrite</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span><span class="w">            </span><span class="c1"># append | merge | scd2 | overwrite | replace_partitions | replace_keys</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">iceberg</span><span class="w">            </span><span class="c1"># delta | iceberg | ducklake | parquet | native</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">location</span><span class="p">:</span><span class="w"> </span><span class="s">"s3://lake/silver/orders"</span><span class="w">    </span><span class="c1"># or target_path</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">partition_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">order_date</span><span class="p p-Indicator">]</span>
@@ -2040,6 +2114,14 @@
 <tr>
 <td><code>overwrite</code></td>
 <td>…exactly the current batch (replace).</td>
+</tr>
+<tr>
+<td><code>replace_partitions</code></td>
+<td>…the current batch in the partitions it has rows for, and everything already stored in the others. Needs <code>partition_by</code>.</td>
+</tr>
+<tr>
+<td><code>replace_keys</code></td>
+<td>…the current batch for the keys it holds, and everything already stored for other keys. Needs <code>replace_keys</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -2085,6 +2167,42 @@
 </tr>
 </tbody>
 </table>
+<h2 id="replacing-only-some-partitions">Replacing only some partitions</h2>
+<p><code>strategy: replace_partitions</code> is for a load that rebuilds whole days (or regions, or batches) at a
+time: <code>INSERT OVERWRITE ... PARTITION</code>, a dynamic partition overwrite, or a delete by day followed
+by an insert.</p>
+<p>LakeLogic Core runs it from version 2.22.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replace_partitions</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">partition_by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">order_date</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<ul>
+<li>A partition the batch has <strong>any</strong> row for is replaced by exactly the batch's rows.</li>
+<li>A partition the batch has <strong>no</strong> row for is left as it is. A day whose rows were all removed at
+  source is therefore not emptied.</li>
+<li>A batch with <strong>no rows</strong> changes nothing.</li>
+<li>Rows whose partition column is empty are a partition of their own.</li>
+<li>Every <code>partition_by</code> column must be in the data; the run is refused otherwise.</li>
+<li>No key is needed: rows inside a replaced partition may repeat.</li>
+</ul>
+<p>It needs a lakehouse or warehouse table. <code>format: database</code> and <code>format: dlt</code> refuse it.</p>
+<h2 id="replacing-everything-held-for-a-key">Replacing everything held for a key</h2>
+<p><code>strategy: replace_keys</code> is for a load that sends a whole document again: an invoice with all its
+lines, an order with all its items. The old way was a delete by key followed by an insert.</p>
+<p>LakeLogic Core runs it from version 2.22.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replace_keys</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">replace_keys</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">invoice_id</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<ul>
+<li>Every stored row whose key the batch brings is removed, and all the batch's rows are added. An
+  invoice sent again with fewer lines therefore loses the old ones, which a merge on the line would keep.</li>
+<li>A key the batch does <strong>not</strong> bring is left as it is.</li>
+<li>A row with <strong>no</strong> key replaces nothing and is added.</li>
+<li>The write is all or nothing.</li>
+</ul>
+<p>Use <code>replace_partitions</code> for whole days, and <code>merge</code> when each row has a key of its own. It needs a
+Delta, Iceberg or DuckLake table, or a warehouse table on Snowflake or BigQuery.</p>
 <h2 id="defaults-from-the-system-config">Defaults from the system config</h2>
 <p>A contract does not need to repeat what its system config already says. Each key is
 resolved in this order, the first one found wins:</p>
@@ -2102,19 +2220,19 @@ default appends.</p>
 <p><code>strategy: scd2</code> keeps history with validity columns instead of overwriting. The
 version key is the contract's <code>primary_key</code> — there is no separate business-key
 setting inside the <code>scd2</code> block:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">customer_id</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scd2</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">scd2</span><span class="p">:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">track_columns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">name</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tier</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">address</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># change detection</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">timestamp_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span><span class="w">            </span><span class="c1"># SOURCE column holding the change date</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">effective_from_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">effective_from</span><span class="w">   </span><span class="c1"># names of the injected columns</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">effective_to_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">effective_to</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">current_flag_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_current</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">version_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_version</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nt">effective_from_default</span><span class="p">:</span><span class="w"> </span><span class="s">"1900-01-01"</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">effective_to_default</span><span class="p">:</span><span class="w"> </span><span class="s">"9999-12-31"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">customer_id</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scd2</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">scd2</span><span class="p">:</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">track_columns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">name</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tier</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">address</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># change detection</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">timestamp_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updated_at</span><span class="w">            </span><span class="c1"># SOURCE column holding the change date</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">effective_from_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">effective_from</span><span class="w">   </span><span class="c1"># names of the injected columns</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="nt">effective_to_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">effective_to</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nt">current_flag_field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_current</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="nt">version_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_version</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="nt">effective_from_default</span><span class="p">:</span><span class="w"> </span><span class="s">"1900-01-01"</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="nt">effective_to_default</span><span class="p">:</span><span class="w"> </span><span class="s">"9999-12-31"</span>
 </code></pre></div>
 <p>The framework injects the surrogate key + audit columns; <a href="quality.html#dataset-rules">quality rules that reference them</a> are enforced at materialization, not validation.</p>
 <h3 id="scd2-keys"><code>scd2</code> keys</h3>
@@ -2278,15 +2396,15 @@ Both are load-bearing for contracts already in the wild; neither is deprecated.<
 needs a surrogate key for facts to point at, and an unknown-member row for the facts whose
 key does not resolve. Declare both in the <code>scd1</code> block, under <code>strategy: merge</code> (stated here, or inherited from
 the system config's layer default — see <a href="#defaults-from-the-system-config">Defaults from the system config</a>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">city_code</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># what the surrogate key is a hash of — see below</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">scd1</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">surrogate_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">city_sk</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">surrogate_key_strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hash</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">unknown_member</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">surrogate_key_value</span><span class="p">:</span><span class="w"> </span><span class="s">'-1'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">city_code</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># what the surrogate key is a hash of — see below</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">scd1</span><span class="p">:</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">surrogate_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">city_sk</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">surrogate_key_strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hash</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">unknown_member</span><span class="p">:</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">surrogate_key_value</span><span class="p">:</span><span class="w"> </span><span class="s">'-1'</span>
 </code></pre></div>
 <p>The key is a hash of <strong><code>primary_key</code></strong> — the values joined with <code>|</code>, sha256, first 16 hex
 characters — so the same city gets the same <code>city_sk</code> on every run. <code>primary_key</code> is the
@@ -2321,18 +2439,18 @@ whole statement of what the key is made from; <code>natural_key</code> is deprec
 </table>
 <h2 id="facts-dimensions">Facts &amp; dimensions</h2>
 <p><code>fact</code> (<code>FactConfig</code>) marks a table as a fact and declares milestone-date semantics (e.g. accumulating snapshot facts):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">fact</span><span class="p">:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transaction</span><span class="w">        </span><span class="c1"># transaction | periodic | accumulating</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">milestone_dates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">requested_at</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">accepted_at</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">completed_at</span><span class="p p-Indicator">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">fact</span><span class="p">:</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transaction</span><span class="w">        </span><span class="c1"># transaction | periodic | accumulating</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">milestone_dates</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">requested_at</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">accepted_at</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">completed_at</span><span class="p p-Indicator">]</span>
 </code></pre></div>
 <h2 id="soft-deletes">Soft deletes</h2>
 <p>Rather than physically removing rows (e.g. from a <a href="ingestion.html#change-data-capture-cdc">CDC delete</a>), mark them — preserving history and enabling audit:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">soft_delete_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_deleted</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">soft_delete_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">soft_delete_time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deleted_at</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">soft_delete_reason_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete_reason</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">soft_delete_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_deleted</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">soft_delete_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">soft_delete_time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deleted_at</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">soft_delete_reason_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete_reason</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2362,16 +2480,16 @@ whole statement of what the key is made from; <code>natural_key</code> is deprec
 </table>
 <h2 id="detecting-deletes-from-full-snapshots">Detecting deletes from full snapshots</h2>
 <p>Some sources never say what was deleted: they send the <strong>complete</strong> current set of records every time (a bank's full daily settlement file over SFTP, a nightly full extract of a table). A record the table holds but today's file lacks has been deleted at source. <code>deletion: {strategy: snapshot_reconcile}</code> finds those records and deletes them, flagged (soft) or removed (hard).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">settlement_id</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span><span class="w">                      </span><span class="c1"># required: reconcile compares against the current set</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">soft_delete_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_deleted</span><span class="w">       </span><span class="c1"># omit to REMOVE missing records instead</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">soft_delete_time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deleted_at</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">soft_delete_reason_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete_reason</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">deletion</span><span class="p">:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snapshot_reconcile</span><span class="w">       </span><span class="c1"># every load is the COMPLETE current set</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">max_delete_ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.2</span><span class="w">              </span><span class="c1"># safety stop (default 0.2)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">country</span><span class="p p-Indicator">]</span><span class="w">                   </span><span class="c1"># optional: one file covers one country</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">settlement_id</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span><span class="w">                      </span><span class="c1"># required: reconcile compares against the current set</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">soft_delete_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">is_deleted</span><span class="w">       </span><span class="c1"># omit to REMOVE missing records instead</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">soft_delete_time_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deleted_at</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nt">soft_delete_reason_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete_reason</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nt">deletion</span><span class="p">:</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snapshot_reconcile</span><span class="w">       </span><span class="c1"># every load is the COMPLETE current set</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="nt">max_delete_ratio</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.2</span><span class="w">              </span><span class="c1"># safety stop (default 0.2)</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">country</span><span class="p p-Indicator">]</span><span class="w">                   </span><span class="c1"># optional: one file covers one country</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2409,15 +2527,15 @@ whole statement of what the key is made from; <code>natural_key</code> is deprec
 </div>
 <h2 id="reprocessing">Reprocessing</h2>
 <p>Bounded, idempotent re-runs over a date window — replace a slice without duplicating the rest:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">materialization</span><span class="p">:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">reprocess_policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">window</span><span class="w">          </span><span class="c1"># how a reprocess replaces existing data</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">reprocess_date_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_date</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">materialization</span><span class="p">:</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">reprocess_policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">window</span><span class="w">          </span><span class="c1"># how a reprocess replaces existing data</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">reprocess_date_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order_date</span>
 </code></pre></div>
 <h2 id="schema-evolution">Schema evolution</h2>
 <p><code>schema_policy</code> (<code>SchemaPolicy</code>) governs how the target reacts when the incoming schema changes, and what to do with unexpected columns:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">schema_policy</span><span class="p">:</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">evolution</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">compatible</span><span class="w">     </span><span class="c1"># strict | append | merge | overwrite | compatible | allow</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">unknown_fields</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quarantine</span><span class="w">   </span><span class="c1"># quarantine | drop | allow</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">schema_policy</span><span class="p">:</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">evolution</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">compatible</span><span class="w">     </span><span class="c1"># strict | append | merge | overwrite | compatible | allow</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">unknown_fields</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quarantine</span><span class="w">   </span><span class="c1"># quarantine | drop | allow</span>
 </code></pre></div>
 <table>
 <thead>

@@ -55,7 +55,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -345,6 +345,8 @@
       
         
       
+        
+      
     
     
     
@@ -573,6 +575,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1769,7 +1799,7 @@ agent integrations — no runtime, no cloud, no framework required.</p>
   contract estate — schema violations, <em>and</em> a discovery run that finds <strong>zero</strong>
   contracts (a misconfigured path that would otherwise pass green).</li>
 <li><strong>Portable by construction.</strong> It checks against the JSON Schema, so the same guarantee
-  holds in any language or pipeline — the contract is the standard, not the tool.</li>
+  holds in any language or pipeline — the contract is the specification, not the tool.</li>
 <li><strong>Agent-ready in one step.</strong> <code>olc init</code> drops in assistant integrations safely, never
   overwriting divergent files without your say-so.</li>
 </ul>
@@ -1808,8 +1838,8 @@ whole install stops before writing anything — review and merge it yourself, or
 (validate + quarantine + materialize across engines), or to validate the <strong>mesh
 registry</strong> that supplies contracts their shared defaults, use the LakeLogic reference
 framework and its <code>lakelogic</code> CLI — see
-<a href="https://docs.lakelogic.io/cli/">LakeLogic CLI</a>. The boundary is deliberate:
-the standard stays small and portable; the framework does the heavy lifting.</p>
+<a href="https://docs.lakelogic.io/cli.html">LakeLogic CLI</a>. The boundary is deliberate:
+the specification stays small and portable; the framework does the heavy lifting.</p>
 
 
 

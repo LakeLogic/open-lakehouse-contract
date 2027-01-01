@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -574,6 +576,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1847,7 +1877,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">server</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delta</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"abfss://lake@acct.dfs.core.windows.net/silver/orders"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ingest</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">post_ingestion</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> action</span><span class="p">:</span><span class="w"> </span><span class="nv">archive</span><span class="p p-Indicator">,</span><span class="nt"> archive_path</span><span class="p">:</span><span class="w"> </span><span class="s">"abfss://lake@acct.dfs.core.windows.net/_archive/orders"</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <h2 id="related-lifecycle-controls">Related lifecycle controls</h2>
@@ -1855,7 +1885,7 @@
 <ul>
 <li><strong>Incremental watermark</strong> — <a href="ingestion.html#load-modes"><code>load_mode: incremental</code></a> persists a watermark so each run only processes new input. Combined with <code>action: delete</code>, the landing zone stays small and each file is processed exactly once.</li>
 <li><strong>Empty input</strong> — <code>source.empty_behavior: skip | fail</code> decides whether "no new files" is a no-op or an error.</li>
-<li><strong>Retry</strong> — <code>source.retry</code> (<code>RetryConfig</code>: <code>max_attempts</code>, <code>backoff</code>, <code>initial_delay</code>) retries transient read failures before any cleanup happens.</li>
+<li><strong>Failed reads</strong> — cleanup happens only after a successful run, so a run that fails leaves its input in place for the next attempt. See <a href="ingestion.html#resilience">Resilience</a>.</li>
 <li><strong>Reprocessing</strong> — <a href="materialization.html#reprocessing"><code>materialization.reprocess_policy</code></a> governs bounded re-runs over a date window without duplicating rows.</li>
 </ul>
 

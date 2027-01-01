@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -333,6 +333,8 @@
   
     
     
+      
+        
       
         
       
@@ -667,6 +669,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1780,42 +1810,42 @@
 
 
 <h1 id="why-pydantic">Why Pydantic</h1>
-<p>OLC has three layers — the <strong>specification</strong> (what the fields mean), its <strong>JSON Schema</strong> (machine-readable structure), and the <strong>reference implementation</strong> (executable behaviour). The JSON Schema is <strong>not hand-written</strong>: it's <em>derived</em> from the reference implementation's <a href="https://docs.pydantic.dev">Pydantic</a> models. That's a deliberate choice — and the thing to be careful about is <em>not</em> to read it as "the Pydantic models <strong>are</strong> the specification." They're the reference implementation the schema is generated from; the spec is separable, and another framework in another language could implement it.</p>
+<p>OLC has three layers — the <strong>specification</strong> (what the fields mean), its <strong>JSON Schema</strong> (machine-readable structure), and the <strong>reference implementation</strong> (executable behaviour). The JSON Schema is <strong>not hand-written</strong>: it's <em>derived</em> from <a href="https://docs.pydantic.dev">Pydantic</a> models kept in this repository (<code>olc/models/</code>), which the reference implementation builds on. That's a deliberate choice — and the thing to be careful about is <em>not</em> to read it as "the Pydantic models <strong>are</strong> the specification." They're the reference implementation the schema is generated from; the spec is separable, and another framework in another language could implement it.</p>
 <h2 id="the-rot-problem">The rot problem</h2>
 <p>Hand-maintained schemas rot. The document says one thing, the implementation does another, and every release widens the gap until the schema is folklore. The usual "fix" — manually keeping a schema file in sync with N implementations — is exactly how the drift happens.</p>
 <p>OLC removes that gap for the <em>machine-readable</em> layer: the <strong>JSON Schema is generated from the reference models</strong>, so the structural form can't drift from a working framework:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>scripts/generate_schema.py<span class="w">     </span><span class="c1"># schema/ ← DataContract.model_json_schema()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>scripts/generate_schema.py<span class="w">     </span><span class="c1"># schema/ ← OLCContractV1.model_json_schema()</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># scripts/generate_schema.py (essence)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">lakelogic.core.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataContract</span>  <span class="c1"># the reference implementation</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">olc.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">OLCContractV1</span>  <span class="c1"># the strict public model, in this repository</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">schema</span> <span class="o">=</span> <span class="n">DataContract</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">()</span>  <span class="c1"># Pydantic → JSON Schema, for free</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">schema</span> <span class="o">=</span> <span class="n">OLCContractV1</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">()</span>  <span class="c1"># Pydantic → JSON Schema, for free</span>
 </code></pre></div>
-<p>The published schema can't describe something the reference framework can't run, because it's <em>emitted by</em> that runtime's own type definitions. The machine-readable layer tracks a working implementation instead of a hand-kept document — while the specification itself stays framework-neutral.</p>
+<p>The reference framework builds its own contract model on these same types, and the executable conformance suite checks what it does with them. The machine-readable layer tracks a working implementation instead of a hand-kept document — while the specification itself stays framework-neutral.</p>
 <div class="admonition note">
 <p class="admonition-title">Reference implementation ≠ specification</p>
-<p>The Pydantic models are the <strong>reference implementation</strong>, not the standard. The standard is <em>what the fields mean</em> (the <a href="../reference/schema.html">field reference</a>) plus its structural form (the JSON Schema). Generating the schema from a real framework is a pragmatic way to keep them honest — not a claim that one vendor's Python classes are the spec. See <a href="what-is-olc.html#the-contract-is-independent-of-the-framework">What is OLC? → independent of the framework</a>.</p>
+<p>The Pydantic models are the <strong>reference implementation</strong>, not the specification. The specification is <em>what the fields mean</em> (the <a href="../reference/schema.html">field reference</a>) plus its structural form (the JSON Schema). Generating the schema from a real framework is a pragmatic way to keep them honest — not a claim that one vendor's Python classes are the spec. See <a href="what-is-olc.html#the-contract-is-independent-of-the-framework">What is OLC? → independent of the framework</a>.</p>
 </div>
 <h2 id="what-pydantic-gives-olc">What Pydantic gives OLC</h2>
 <ul>
-<li><strong>A typed reference model.</strong> <code>DataContract</code>, <code>Materialization</code>, <code>Quarantine</code>, <code>Link</code>, and the rest are ordinary Python classes with typed fields and validators — the <em>reference</em> model; the JSON Schema and the framework behavior both fall out of them.</li>
+<li><strong>A typed reference model.</strong> <code>OLCContractV1</code>, <code>Materialization</code>, <code>Quarantine</code>, <code>Link</code>, and the rest are ordinary Python classes with typed fields and validators — the <em>reference</em> model; the JSON Schema and the framework behavior both fall out of them.</li>
 <li><strong>Language-neutral output.</strong> <code>model_json_schema()</code> produces a standard <strong>JSON Schema (Draft 2020-12)</strong>. Any tool, in any language — Go, TypeScript, Rust, a CI linter — can validate OLC files without touching Python. The schema is the interop boundary.</li>
 <li><strong>Validation for free.</strong> The same Pydantic models that define the shape also <em>parse and validate</em> it at runtime, with precise, structured errors ("<code>model.fields.2.type</code> is not a valid type") rather than a vague failure.</li>
 <li><strong>Evolvability.</strong> Add a field to the model, regenerate, and the spec, the validator, and the framework all move together in one commit. Versioning is a property of the model, not a manual reconciliation.</li>
 </ul>
 <h2 id="the-division-of-labour">The division of labour</h2>
 <pre class="mermaid"><code>flowchart TB
-    subgraph ref["Reference framework (LakeLogic)"]
-      M[Pydantic DataContract models]
+    subgraph ref["This repository (olc/models)"]
+      M[Pydantic contract models]
     end
-    M --&gt;|model_json_schema()| S[open-lakehouse-contract.schema.json]
-    S --&gt;|validate, any language| A[Your tools / CI / agents]
-    M --&gt;|parse + execute| R[Framework: validate · quarantine · materialize]</code></pre>
+    M --&gt;|"model_json_schema()"| S["open-lakehouse-contract.schema.json"]
+    S --&gt;|"validate, any language"| A["Your tools / CI / agents"]
+    M --&gt;|"build on, then execute"| R["Framework: validate · quarantine · materialize"]</code></pre>
 <ul>
 <li><strong>This repo</strong> owns the canonical strict Pydantic model (<code>olc/models/</code>), generates the JSON Schema from it, and publishes both plus a conformance corpus. It is vendor-neutral: any framework can implement it, and anyone can regenerate the schema from public code — no private dependency.</li>
-<li><strong><a href="https://www.lakelogic.io">LakeLogic</a></strong> is the reference framework that <em>consumes</em> this standard: it validates and executes the same contracts, and its behaviour is held to the model by the executable-conformance suite.</li>
+<li><strong><a href="https://www.lakelogic.io">LakeLogic</a></strong> is the reference framework that <em>consumes</em> this specification: it validates and executes the same contracts, and its behaviour is held to the model by the executable-conformance suite.</li>
 </ul>
-<p>That's the honest version of "open standard + reference implementation": the standard is a <em>file you can validate against in any language</em>, generated from a <em>public</em> model in this repo — not extracted from a private runtime.</p>
+<p>That's the honest version of "open specification + reference implementation": the specification is a <em>file you can validate against in any language</em>, generated from a <em>public</em> model in this repo — not extracted from a private runtime.</p>
 <h2 id="for-agents-especially">For agents, especially</h2>
 <p>A JSON Schema derived from strict types is the ideal target for an LLM: it can be used as a <strong>structured-output / tool-call constraint</strong>, so a model <em>generates a valid contract by construction</em> rather than emitting free text you hope parses. More on that in <a href="agent-native.html">Agent-Native</a>.</p>
 

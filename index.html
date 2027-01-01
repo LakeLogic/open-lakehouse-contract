@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts.">
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts.">
       
       
         <meta name="author" content="LakeLogic">
@@ -53,7 +53,7 @@
       
     
     
-      <link rel="stylesheet" href="stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-open-standard-for-portable-executable-lakehouse-data-contracts" class="md-skip">
+        <a href="#the-open-specification-for-portable-executable-lakehouse-data-contracts" class="md-skip">
           Skip to content
         </a>
       
@@ -423,6 +423,8 @@
       
         
       
+        
+      
     
     
     
@@ -651,6 +653,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1753,7 +1783,7 @@
 
 
 <p><img src="assets/olc_banner_dark.png#only-dark" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. A compatible runtime validates and executes them; LakeLogic Core is the reference runtime." width="100%"><img src="assets/olc_banner_light.png#only-light" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. A compatible runtime validates and executes them; LakeLogic Core is the reference runtime." width="100%"></p>
-<h1 id="the-open-standard-for-portable-executable-lakehouse-data-contracts">The open standard for portable, executable lakehouse data contracts</h1>
+<h1 id="the-open-specification-for-portable-executable-lakehouse-data-contracts">The open specification for portable, executable lakehouse data contracts</h1>
 <p>Define a data product's sources, schema, ownership, quality rules, PII handling, lineage, service levels (SLAs and SLOs), transformations and materialisation in one portable, vendor-neutral contract.</p>
 <p>Open Lakehouse Contract (OLC) captures that definition in a portable YAML document.</p>
 <p>The contract holds the intent. JSON Schema validates its structure, while a conforming runtime such as <a href="https://docs.lakelogic.io/">LakeLogic Core</a> executes the declared behaviour.</p>
@@ -1801,7 +1831,7 @@
 </li>
 <li>
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 2-5 4.5v11l5-4.5zM6.5 5C4.55 5 2.45 5.4 1 6.5v14.66c0 .25.25.5.5.5.1 0 .15-.07.25-.07 1.35-.65 3.3-1.09 4.75-1.09 1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.31 4.75 1.06.1.05.15.03.25.03.25 0 .5-.25.5-.5V6.5c-.6-.45-1.25-.75-2-1V19c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6.5C10.55 5.4 8.45 5 6.5 5"/></svg></span> <strong><a href="concepts/what-is-olc.html">Understand OLC</a></strong></p>
-<p>Learn what belongs in the standard and what belongs to a runtime.</p>
+<p>Learn what belongs in the specification and what belongs to a runtime.</p>
 </li>
 <li>
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 3h2v2H5v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5h2v2H5c-1.07-.27-2-.9-2-2v-4a2 2 0 0 0-2-2H0v-2h1a2 2 0 0 0 2-2V5a2 2 0 0 1 2-2m14 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3zm-7 12a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m8 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1"/></svg></span> <strong><a href="reference/schema.html">Use the reference</a></strong></p>
@@ -1822,7 +1852,7 @@
 </ul>
 </div>
 <h2 id="current-scope">Current scope</h2>
-<p>OLC defines one data-product contract. It does not define infrastructure or a multi-contract mesh registry. Runtime and provider support varies, so the <a href="reference/conformance.html">conformance suite</a> and <a href="providers/index.html">provider matrix</a> are the source of truth for tested behaviour.</p>
+<p>OLC defines the contract for one dataset, and the <code>_domain.yaml</code> and <code>_system.yaml</code> files that hold what a domain's contracts share. It does not define infrastructure. Runtime and provider support varies, so the <a href="reference/conformance.html">conformance suite</a> and <a href="providers/index.html">provider matrix</a> are the source of truth for tested behaviour.</p>
 <p>OLC v1 is under active development and is licensed under Apache 2.0.</p>
 
 

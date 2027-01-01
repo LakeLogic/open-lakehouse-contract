@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -574,6 +576,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1737,9 +1767,9 @@
 
 <h1 id="snowflake">Snowflake</h1>
 <p><strong>Engine:</strong> Snowflake SQL · <strong>Format:</strong> native Snowflake tables · <strong>Storage:</strong> Snowflake database · <strong>Status:</strong> ✅ Live.</p>
-<p><strong>Reference data mesh lakehouse:</strong> <a href="https://github.com/LakeLogic/lakelogic-snowflake-data-mesh-lakehouse"><code>lakelogic-snowflake-data-mesh-lakehouse</code></a> — the full runnable RideFlow mesh lives there: the self-deploying <code>bootstrap.sql</code> + <code>setup.sql</code>, the native Snowflake <strong>Project</strong> (notebooks + a Task DAG), and every table it materializes.</p>
+<p><strong>Reference data mesh lakehouse:</strong> <a href="https://github.com/LakeLogic/lakeride-mobility-snowflake-governed-lakehouse"><code>lakeride-mobility-snowflake-governed-lakehouse</code></a> — the full runnable LakeRide mesh lives there: the self-deploying <code>bootstrap.sql</code> + <code>setup.sql</code>, the native Snowflake <strong>Project</strong> (notebooks + a Task DAG), and every table it materializes.</p>
 <h2 id="the-same-contract">The same contract</h2>
-<p>No change from the <a href="index.html#what-same-contract-means-here">canonical RideFlow contract</a>. Backend choices:</p>
+<p>No change from the <a href="index.html#what-same-contract-means-here">canonical LakeRide contract</a>. Backend choices:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">materialization</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">strategy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merge</span><span class="w">        </span><span class="c1"># native Snowflake tables; Iceberg deferred to Horizon</span>
 </code></pre></div>

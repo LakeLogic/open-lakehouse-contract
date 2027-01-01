@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -54,7 +54,7 @@
       
     
     
-      <link rel="stylesheet" href="stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -344,6 +344,8 @@
       
         
       
+        
+      
     
     
     
@@ -572,6 +574,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1867,17 +1897,17 @@
 <p>The Open Lakehouse Contract is intentionally vendor-neutral. Contributions are welcome — especially conformance fixtures, alternative-language validators, and provider write-ups from real runs.</p>
 <h2 id="repo-layout">Repo layout</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>schema/     the spec — open-lakehouse-contract.schema.json (generated, do not hand-edit)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>scripts/    generate_schema.py — regenerates the schema from the reference framework
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>scripts/    generate_schema.py — regenerates the schema from olc/models/
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>examples/   illustrative valid contracts
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>tests/      conformance suite: valid/ (must pass), invalid/ (must fail) + conformance.py
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>docs/       this site (mkdocs-material)
 </code></pre></div>
 <h2 id="the-schema-is-generated-never-hand-edited">The schema is generated, never hand-edited</h2>
-<p>The JSON Schema is derived from the reference framework's Pydantic models. <strong>Don't edit <code>schema/</code> by hand</strong> — change the reference model and regenerate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>lakelogic
+<p>The JSON Schema is derived from the Pydantic models in <code>olc/models/</code>. <strong>Don't edit <code>schema/</code> by hand</strong> — change the model and regenerate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[models]"</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>scripts/generate_schema.py
 </code></pre></div>
-<p>This keeps the spec provably in sync with a working implementation (see <a href="concepts/why-pydantic.html">Why Pydantic</a>). A PR that edits the schema directly will drift from the framework and be rejected.</p>
+<p>This keeps the schema in step with the model (see <a href="concepts/why-pydantic.html">Why Pydantic</a>). A PR that edits the schema directly fails the schema-drift check.</p>
 <h2 id="adding-a-conformance-fixture">Adding a conformance fixture</h2>
 <p>The highest-leverage contribution is a fixture that pins down a rule:</p>
 <ol>
@@ -1903,8 +1933,8 @@ smoke-tests the installed wheel outside the repository checkout.</p>
 <p>Every PR runs the full <strong>public</strong> gate with no secrets: unit/CLI tests, the JSON-Schema
 fixtures, the strict public model, and the <strong>schema-drift gate</strong> (the schema regenerates
 from <code>olc/models/</code> — no private dependency). Forks get all of this.</p>
-<p><strong>Executable conformance</strong> runs the private LakeLogic engines, so its job needs an install
-token and only runs for <strong>same-repository</strong> pushes/PRs — a forked PR cannot receive
+<p><strong>Executable conformance</strong> runs the LakeLogic engines at a pinned revision, and its job
+uses an install token, so it only runs for <strong>same-repository</strong> pushes/PRs — a forked PR cannot receive
 secrets, so that job is skipped for forks.</p>
 <p><strong>Maintainer policy:</strong> a forked PR that changes executable semantics — <code>conformance/cases/</code>,
 <code>olc/models/</code>, or anything affecting runtime behaviour — MUST have a maintainer run

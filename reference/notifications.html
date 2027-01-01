@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -574,6 +576,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1802,7 +1832,7 @@
 
 
 <h1 id="notifications">Notifications</h1>
-<p>When something the contract cares about happens — rows quarantined, an SLO breached, a schema change, a run failure — OLC can emit a notification. Notifications (<code>Notification</code>) are declared inline wherever an event originates: on <code>quarantine</code>, and alongside SLOs.</p>
+<p>When something the contract cares about happens — rows quarantined, an SLO breached, a schema change — OLC can emit a notification. Notifications (<code>Notification</code>) are declared inline wherever an event originates: on <code>quarantine</code>, and alongside SLOs.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Powered by</p>
 <p><code>Notification</code> is a <strong>Pydantic</strong> model. The reference framework delivers to each channel with the appropriate transport — SMTP for email, an incoming-webhook <code>POST</code> (via <strong>requests</strong>) for Slack/Teams/webhooks. Message bodies are rendered from templates (Jinja-style) with a per-event context.</p>
@@ -1814,12 +1844,12 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">notifications</span><span class="p">:</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">slack</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="s">"#data-alerts"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quarantine</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">dataset_rule_failure</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">subject_template</span><span class="p">:</span><span class="w"> </span><span class="s">"⚠️</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">quarantined</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">count</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">rows"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">message_template</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">count</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">rows</span><span class="nv"> </span><span class="s">failed</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">rule</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">table</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">(run</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">run_id</span><span class="nv"> </span><span class="s">}})."</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quarantine</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">failure</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">subject_template</span><span class="p">:</span><span class="w"> </span><span class="s">"⚠️</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract.title</span><span class="nv"> </span><span class="s">}}:</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">event</span><span class="nv"> </span><span class="s">}}"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">message_template</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">message</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">(table</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract.dataset</span><span class="nv"> </span><span class="s">}},</span><span class="nv"> </span><span class="s">run</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">run_id</span><span class="nv"> </span><span class="s">}})"</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"data-oncall@example.com"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"owner@example.com"</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">slo_breach</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">run_failure</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">slo_breach</span><span class="p p-Indicator">]</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">body_template_file</span><span class="p">:</span><span class="w"> </span><span class="s">"templates/slo_breach.html"</span>
 </code></pre></div>
 <h2 id="fields">Fields</h2>
@@ -1866,7 +1896,7 @@
 </tbody>
 </table>
 <h2 id="events">Events</h2>
-<p><code>on_events</code> scopes a notification to the things worth paging about. Typical events:</p>
+<p><code>on_events</code> scopes a notification to the things worth paging about. Use these names exactly. In a <code>_domain.yaml</code> or <code>_system.yaml</code> a name OLC does not know is refused; in a contract it is accepted but never fires:</p>
 <table>
 <thead>
 <tr>
@@ -1880,7 +1910,7 @@
 <td>Rows were quarantined this run.</td>
 </tr>
 <tr>
-<td><code>dataset_rule_failure</code></td>
+<td><code>failure</code></td>
 <td>A dataset-level rule failed.</td>
 </tr>
 <tr>
@@ -1888,26 +1918,22 @@
 <td>A freshness / availability / row-count SLO was missed.</td>
 </tr>
 <tr>
-<td><code>schema_change</code></td>
+<td><code>schema_drift</code></td>
 <td>Incoming schema diverged from the contract.</td>
 </tr>
 <tr>
-<td><code>run_failure</code></td>
-<td>The run errored out.</td>
-</tr>
-<tr>
-<td><code>run_success</code></td>
-<td>The run completed (for heartbeats).</td>
+<td><code>success</code></td>
+<td>The run completed (for heartbeats). LakeLogic Core accepts this name but does not send it.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="templating">Templating</h2>
-<p>Subject/message/body are templates rendered with an event context — the contract, table, rule, counts, run id, and anything in <code>template_context</code>. Inline templates are convenient; <code>*_template_file</code> variants keep long/HTML bodies out of the YAML:</p>
+<p>Subject/message/body are templates rendered with an event context — <code>event</code>, <code>message</code> (what happened, with the counts and rules), <code>subject</code>, <code>run_id</code>, <code>engine</code>, <code>environment</code>, <code>contract.title</code>, <code>contract.version</code>, <code>contract.owner</code>, <code>contract.dataset</code>, <code>contract.domain</code>, <code>contract.system</code>, <code>contract.layer</code>, and anything in <code>template_context</code>. Inline templates are convenient; <code>*_template_file</code> variants keep long/HTML bodies out of the YAML. This one is in a <code>_domain.yaml</code>, where it covers every contract of the domain:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">notifications</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">email</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"governance@example.com"</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">schema_change</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">subject_template</span><span class="p">:</span><span class="w"> </span><span class="s">"Schema</span><span class="nv"> </span><span class="s">change</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">domain</span><span class="nv"> </span><span class="s">}}/{{</span><span class="nv"> </span><span class="s">system</span><span class="nv"> </span><span class="s">}}:</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract</span><span class="nv"> </span><span class="s">}}"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">on_events</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">schema_drift</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">subject_template</span><span class="p">:</span><span class="w"> </span><span class="s">"Schema</span><span class="nv"> </span><span class="s">change</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract.domain</span><span class="nv"> </span><span class="s">}}/{{</span><span class="nv"> </span><span class="s">contract.system</span><span class="nv"> </span><span class="s">}}:</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">contract.title</span><span class="nv"> </span><span class="s">}}"</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">body_template_file</span><span class="p">:</span><span class="w"> </span><span class="s">"templates/schema_change.html"</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">template_context</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> runbook</span><span class="p">:</span><span class="w"> </span><span class="s">"https://wiki/runbooks/schema-change"</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>

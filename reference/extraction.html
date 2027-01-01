@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The open standard for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
+        <meta name="description" content="The open specification for portable, executable lakehouse data contracts. Define the intent of a trusted data product in one vendor-neutral contract.
 ">
       
       
@@ -56,7 +56,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=9">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=10">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -346,6 +346,8 @@
       
         
       
+        
+      
     
     
     
@@ -574,6 +576,34 @@
     
   
     Using OLC with dbt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/stability.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability Promise
   
 
     
@@ -1868,7 +1898,7 @@
 
 
 <h1 id="unstructured-llm-extraction">Unstructured / LLM Extraction</h1>
-<p>OLC isn't limited to tabular sources. The <code>extraction</code> block (<code>ExtractionConfig</code>, 21 fields) turns <strong>unstructured input — documents, transcripts, images, free text — into governed columns</strong> using an LLM, with the same schema, quality, and PII guarantees as any other contract.</p>
+<p>OLC isn't limited to tabular sources. The <code>extraction</code> block (<code>ExtractionConfig</code>) turns <strong>unstructured input — documents, transcripts, images, free text — into governed columns</strong> using an LLM, with the same schema, quality, and PII guarantees as any other contract.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Powered by</p>
 <p><code>ExtractionConfig</code> is a <strong>Pydantic</strong> model. Extraction calls the configured LLM through its provider SDK — or, with <code>provider: document</code>, reads files offline with no LLM at all — (<strong>anthropic</strong>, <strong>openai</strong>, …); structured output is constrained by a JSON Schema (<code>output_schema</code>) so the model returns valid rows, not prose. Preprocessing uses the right tool per modality — OCR (<strong>tesseract</strong> / pytesseract), speech-to-text (<strong>whisper</strong>), and NLP chunking (<strong>spaCy</strong>).</p>
@@ -1883,11 +1913,10 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">prompt_template</span><span class="p">:</span><span class="w"> </span><span class="s">"Extract</span><span class="nv"> </span><span class="s">fields</span><span class="nv"> </span><span class="s">from:\n{{</span><span class="nv"> </span><span class="s">document_text</span><span class="nv"> </span><span class="s">}}"</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">response_format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">json</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">output_schema</span><span class="p">:</span><span class="w">                      </span><span class="c1"># the model must return rows matching this</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">fields</span><span class="p">:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">order_id</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="w"> </span><span class="p p-Indicator">}</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">sentiment</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="p p-Indicator">,</span><span class="nt"> accepted_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pos</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">neg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">neutral</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">max_tokens</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">order_id</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">sentiment</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="p p-Indicator">,</span><span class="nt"> accepted_values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pos</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">neg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">neutral</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">max_tokens</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
 </code></pre></div>
 <h2 id="offline-document-reading-provider-document">Offline document reading (<code>provider: document</code>)</h2>
 <p>When the input is a <strong>file</strong> — a PDF (typed or scanned), an image (<code>.png</code>, <code>.jpg</code>, <code>.tif</code>) or a Word document — and its fields sit next to printed labels, no LLM is needed. <code>provider: document</code> reads each file's text offline and fills each field with a regex that has <strong>one capture group</strong>. Nothing leaves your environment, and the same file always gives the same row.</p>
@@ -2029,8 +2058,9 @@
 <h2 id="pii-before-the-llm">PII before the LLM</h2>
 <p>Because prompts leave your environment, strip identifiers first:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">extraction</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">redact_pii_before_llm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">pii_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">customer_email</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">phone</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ssn</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">redact_pii_before_llm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">pii_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">customer_email</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">phone</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ssn</span><span class="p p-Indicator">]</span>
 </code></pre></div>
 <p><code>redact_pii_before_llm</code> removes/masks the listed <code>pii_fields</code> <strong>before</strong> the prompt is built, so raw PII never reaches the provider. The field-level <a href="security.html"><code>pii: true</code></a> flags are the source of truth for what's sensitive.</p>
 <h2 id="confidence">Confidence</h2>
@@ -2038,14 +2068,15 @@
 <h2 id="preprocessing-non-text-modalities">Preprocessing non-text modalities</h2>
 <p>Before extraction, <code>preprocessing</code> (<code>PreprocessingConfig</code>) converts documents/media into text:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">extraction</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">preprocessing</span><span class="p">:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">content_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pdf</span><span class="w">            </span><span class="c1"># pdf | image | audio | video | text</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">ocr</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> lang</span><span class="p">:</span><span class="w"> </span><span class="nv">eng</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">           </span><span class="c1"># scanned docs/images → text (tesseract)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">transcription</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> model</span><span class="p">:</span><span class="w"> </span><span class="nv">whisper-1</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># audio/video → text</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">frame_extraction</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> fps</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># video → frames for vision models</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">chunking</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> max_tokens</span><span class="p">:</span><span class="w"> </span><span class="nv">1000</span><span class="p p-Indicator">,</span><span class="nt"> overlap</span><span class="p">:</span><span class="w"> </span><span class="nv">100</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># split long docs (spaCy)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">file_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">file_path</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="nt">text_output_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document_text</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">preprocessing</span><span class="p">:</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">content_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pdf</span><span class="w">            </span><span class="c1"># pdf | image | audio | video | text</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">ocr</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> lang</span><span class="p">:</span><span class="w"> </span><span class="nv">eng</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">           </span><span class="c1"># scanned docs/images → text (tesseract)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">transcription</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> model</span><span class="p">:</span><span class="w"> </span><span class="nv">whisper-1</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># audio/video → text</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">frame_extraction</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> fps</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># video → frames for vision models</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">chunking</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> max_tokens</span><span class="p">:</span><span class="w"> </span><span class="nv">1000</span><span class="p p-Indicator">,</span><span class="nt"> overlap</span><span class="p">:</span><span class="w"> </span><span class="nv">100</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># split long docs (spaCy)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="nt">file_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">file_path</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nt">text_output_column</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document_text</span>
 </code></pre></div>
 <table>
 <thead>
