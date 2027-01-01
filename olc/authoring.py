@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 MASKING = ("nullify", "hash", "redact", "partial", "encrypt")
-STRATEGIES = ("append", "merge", "scd2", "overwrite")
+STRATEGIES = ("append", "merge", "scd2", "overwrite", "replace_partitions", "replace_keys")
 PHASES = ("pre", "post")
 WATERMARK_STRATEGIES = (
     "max_target",
@@ -112,6 +112,11 @@ _MEANT = {
     "scd_type_2": "scd2",
     "replace": "overwrite",
     "full": "overwrite",
+    "insert_overwrite": "replace_partitions",
+    "overwrite_partition": "replace_partitions",
+    "overwrite_partitions": "replace_partitions",
+    "delete_insert": "replace_keys",
+    "delete+insert": "replace_keys",
     "money": "decimal(18,2)",
     "currency": "decimal(18,2)",
     "before": "pre",

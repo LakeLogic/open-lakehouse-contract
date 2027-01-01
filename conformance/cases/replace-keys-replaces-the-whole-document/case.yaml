@@ -1,0 +1,18 @@
+id: OLC-REPLACE-KEYS-001
+spec_version: 1.0.0
+level: materialization
+feature: materialization.replace_keys
+description: "replace_keys replaces every stored row of the keys this run brings and leaves the others"
+# region north is sent again with fewer rows; region south is not in this run and stays; a row with
+# no region replaces nothing and is added.
+input: input.jsonl
+expected:
+  target: expected/target.jsonl
+assertions:
+  rows_input: 2
+  rows_accepted: 2
+comparison:
+  sort_by: [id]
+materialization:
+  format: delta
+  seed: seed.jsonl

@@ -1,0 +1,18 @@
+id: OLC-REPLACE-PARTITIONS-001
+spec_version: 1.0.0
+level: materialization
+feature: materialization.replace_partitions
+description: "replace_partitions replaces the partitions this run has rows for and leaves the others"
+# region north is reloaded with fewer rows; region south is not in this run and stays; the rows with
+# no region are a partition of their own.
+input: input.jsonl
+expected:
+  target: expected/target.jsonl
+assertions:
+  rows_input: 2
+  rows_accepted: 2
+comparison:
+  sort_by: [id]
+materialization:
+  format: delta
+  seed: seed.jsonl

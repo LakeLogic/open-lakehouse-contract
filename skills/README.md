@@ -66,6 +66,6 @@ The verbs are identical across assistants; only the wrapper differs. Same intent
 
 The integrations, the `olc` CLI, and the reference runtime (**LakeLogic Core**) are
 **open** — no cloud dependency. **LakeLogic Cloud** is the enterprise layer *around* the
-standard (estate-wide context, telemetry history, Jira / org graph, policy & trust,
-collaboration, managed agents). The open standard is the entry point; the cloud is an
+specification (estate-wide context, telemetry history, Jira / org graph, policy & trust,
+collaboration, managed agents). The open specification is the entry point; the cloud is an
 enterprise convenience, never a gate on adoption.

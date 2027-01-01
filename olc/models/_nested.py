@@ -1629,6 +1629,11 @@ class Materialization(BaseModel):
     model_config = ConfigDict(extra="allow")
     strategy: str = "append"
     partition_by: List[str] = Field(default_factory=list)
+    replace_keys: List[str] = Field(
+        default_factory=list,
+        description="With `strategy: replace_keys`: every stored row whose value here is in the load is "
+        "replaced by the load's rows for it, however many of each (an invoice sent again with fewer lines).",
+    )
     cluster_by: List[str] = Field(default_factory=list)
     reprocess_policy: str = "overwrite_partition"
     reprocess_date_column: Optional[str] = None
@@ -1719,6 +1724,7 @@ class Materialization(BaseModel):
     _MAT_KNOWN_KEYS: set = {
         "strategy",
         "partition_by",
+        "replace_keys",
         "cluster_by",
         "reprocess_policy",
         "reprocess_date_column",
@@ -1758,6 +1764,30 @@ class Materialization(BaseModel):
                 raise ValueError(
                     "materialization.format: database does not support strategy scd2 yet; use format: dlt for SCD2"
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _replace_partitions_can_work(self) -> "Materialization":
+        # `partition_by` may still come from the system config, so its absence is not refused here;
+        # a target that can only take whole tables or keys never can.
+        if str(self.strategy or "").lower() == "replace_partitions":
+            if str(self.format or "").lower() in ("database", "dlt"):
+                raise ValueError(
+                    f"materialization.strategy: replace_partitions needs a lakehouse table, not format: {self.format}"
+                )
+        return self
+
+    @model_validator(mode="after")
+    def _replace_keys_can_work(self) -> "Materialization":
+        word = str(self.strategy or "").lower()
+        if word == "replace_keys" and not self.replace_keys:
+            raise ValueError("materialization.strategy: replace_keys needs replace_keys: [the columns whose rows are replaced]")
+        if word == "replace_keys" and str(self.format or "").lower() in ("database", "dlt", "parquet", "csv"):
+            raise ValueError(
+                f"materialization.strategy: replace_keys needs a delta, iceberg or ducklake table, not format: {self.format}"
+            )
+        if self.replace_keys and word != "replace_keys":
+            raise ValueError("materialization.replace_keys needs strategy: replace_keys")
         return self
 
     @model_validator(mode="after")

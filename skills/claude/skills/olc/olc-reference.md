@@ -1,6 +1,6 @@
 # Open Lakehouse Contract — format reference
 
-Generated from `schema/open-lakehouse-contract.schema.json` (sha `5c7a9e52bf8f`). Do not
+Generated from `schema/open-lakehouse-contract.schema.json` (sha `2fa36d81bd97`). Do not
 edit by hand: run `python scripts/generate_reference.py`. When writing or changing a
 contract, use ONLY the keys below, then validate with `olc validate <path>`.
 
@@ -130,6 +130,13 @@ concepts:
     also_called: [ride, fct_trip]        # keep the old technical name when renaming
 relationships:
   - {from: Rider, verb: books, to: Trip, cardinality: one_to_many}   # or unknown — never guess
+  - from: Trip                           # a relationship the data is checked against
+    verb: is charged as
+    to: Charge
+    cardinality: one_to_many
+    at_least_one: true                   # every Trip has a Charge; leave out when not stated
+    join: {from: {dataset: silver_trips, column: trip_id}, to: {dataset: silver_charges, column: trip_id}}
+    checks: [to_exists, from_has_one]    # or only_one (one_to_one). Reported after both load, never quarantined
 goals:                                   # where an agreed metric should get to, and by when
   - id: trips_completed                  # never changes; `name` may
     name: Trips are completed
@@ -154,6 +161,10 @@ model:
   and leave comments, headers and the rest of the file untouched.
 - A goal holds only what was agreed: no owner (the domain's `business_owner` answers for it), no
   status and no current figure. Give the metric it uses an `id`. Never invent the limit or the dates.
+- `checks` on a relationship are what a person approved. Suggest them; never add them as agreed. They need
+  `join`; `from_has_one` needs `at_least_one: true`; `many_to_one` is stated from its other side.
+- `join` uses the whole key: `column: [policy_id, version_no]`, in the same order on both sides, when it has
+  several columns. Part of a key gives false failures.
 - A date dimension (`date_key`) is not a business relationship; do not link concepts
   through it.
 
@@ -352,6 +363,7 @@ Materialization settings for writing outputs.
 |---|---|---|
 | `strategy` | string | default `"append"` |
 | `partition_by` | list[string] |  |
+| `replace_keys` | list[string] | With `strategy: replace_keys`: every stored row whose value here is in the load is replaced by the load's rows for it, however many of each (an invoice sent again with fewer lines). |
 | `cluster_by` | list[string] |  |
 | `reprocess_policy` | string | default `"overwrite_partition"` |
 | `reprocess_date_column` | string (nullable) |  |

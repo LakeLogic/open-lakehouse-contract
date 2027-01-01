@@ -992,6 +992,54 @@ class BusinessConcept(_Base):
         return [] if value is None else value
 
 
+#: ``to_exists`` — every ``to`` row belongs to a real ``from``; ``from_has_one`` — every ``from``
+#: has at least one ``to``; ``only_one`` — no ``from`` has more than one ``to``.
+RelationshipCheck = Literal["to_exists", "from_has_one", "only_one"]
+
+#: The checks each cardinality can support, read ``from`` → ``to``.
+RELATIONSHIP_CHECKS: Dict[str, tuple] = {
+    "one_to_many": ("to_exists", "from_has_one"),
+    "one_to_one": ("to_exists", "from_has_one", "only_one"),
+}
+
+
+class RelationshipEnd(_Base):
+    """The dataset that holds one side of a relationship, and its joining column, or columns when
+    the key has several."""
+
+    dataset: str = Field(min_length=1)
+    column: Union[str, List[str]]
+
+    @field_validator("column")
+    @classmethod
+    def _names_each_column_once(cls, value: Any) -> Any:
+        names = value if isinstance(value, list) else [value]
+        if not names or not all(n.strip() for n in names):
+            raise ValueError("name the joining column, or a list of them")
+        if len({n.lower() for n in names}) != len(names):
+            raise ValueError("a joining column is listed more than once")
+        return value
+
+
+class RelationshipJoin(_Base):
+    """How the two sides join. The dataset is named: one concept can be held in several. Several
+    columns are matched in the order written, so both sides list the same number."""
+
+    from_: RelationshipEnd = Field(alias="from")
+    to: RelationshipEnd
+
+    @model_validator(mode="after")
+    def _both_sides_match(self) -> "RelationshipJoin":
+        left, right = (
+            len(e.column) if isinstance(e.column, list) else 1 for e in (self.from_, self.to)
+        )
+        if left != right:
+            raise ValueError(
+                f"the join has {left} column(s) on 'from' and {right} on 'to': list the same number"
+            )
+        return self
+
+
 class BusinessRelationship(_Base):
     """``Customer books Trip (one to many)`` — a relationship people agreed between two concepts."""
 
@@ -999,6 +1047,46 @@ class BusinessRelationship(_Base):
     verb: str
     to: str
     cardinality: Cardinality = "unknown"
+    #: True: every ``from`` has one or more ``to``. Left out means not stated, never "none is
+    #: allowed"; False says that none is allowed.
+    at_least_one: Optional[bool] = None
+    join: Optional[RelationshipJoin] = None
+    #: The checks a person approved. They run after both datasets have loaded and only report:
+    #: no row is quarantined by one.
+    checks: List[RelationshipCheck] = Field(default_factory=list)
+
+    @field_validator("checks", mode="before")
+    @classmethod
+    def _declared_but_empty_is_empty(cls, value: Any) -> Any:
+        return [] if value is None else value
+
+    @model_validator(mode="after")
+    def _checks_follow_from_the_statement(self) -> "BusinessRelationship":
+        if not self.checks:
+            return self
+        name = f"relationship '{self.from_} {self.verb} {self.to}'"
+        if len(set(self.checks)) != len(self.checks):
+            raise ValueError(f"{name} lists a check more than once")
+        if self.join is None:
+            raise ValueError(
+                f"{name} has checks but no join: name the dataset and column of each side"
+            )
+        allowed = RELATIONSHIP_CHECKS.get(self.cardinality, ())
+        for check in self.checks:
+            if check not in allowed:
+                hint = (
+                    "; state it from the other side, as one_to_many"
+                    if self.cardinality == "many_to_one"
+                    else ""
+                )
+                raise ValueError(
+                    f"{name} is {self.cardinality}, which does not support the check '{check}'{hint}"
+                )
+        if "from_has_one" in self.checks and self.at_least_one is not True:
+            raise ValueError(
+                f"{name}: the check 'from_has_one' needs at_least_one: true"
+            )
+        return self
 
 
 #: ``step`` — something the business does; ``branch`` — an alternative to the step(s) it

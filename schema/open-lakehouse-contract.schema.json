@@ -2209,6 +2209,14 @@
           "title": "Partition By",
           "type": "array"
         },
+        "replace_keys": {
+          "description": "With `strategy: replace_keys`: every stored row whose value here is in the load is replaced by the load's rows for it, however many of each (an invoice sent again with fewer lines).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Replace Keys",
+          "type": "array"
+        },
         "cluster_by": {
           "items": {
             "type": "string"

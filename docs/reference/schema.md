@@ -88,7 +88,7 @@ The contract is portable because each concern is implemented by a well-known lib
 
 | Field | Purpose | Reference |
 |---|---|---|
-| `materialization` | `strategy` (append / merge / scd2 / overwrite) + `format` (delta / iceberg / ducklake / native). The declarative-convergence target. | [Materialization & Storage](materialization.md) |
+| `materialization` | `strategy` (append / merge / scd2 / overwrite / replace_partitions) + `format` (delta / iceberg / ducklake / native). The declarative-convergence target. | [Materialization & Storage](materialization.md) |
 | `dataset` | Dataset-level materialization/registration attributes. | [Materialization & Storage](materialization.md) |
 | `server` | Target server/warehouse connection context. | [Post-Ingestion Lifecycle](lifecycle.md#same-control-on-the-server-block) |
 | `environments` | Per-environment overrides (dev / staging / prod). | [Materialization & Storage](materialization.md) |
