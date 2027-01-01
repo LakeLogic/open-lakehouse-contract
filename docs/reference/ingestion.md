@@ -4,8 +4,9 @@ Everything about *where the data comes from* lives under the `source` block (the
 
 ```yaml
 source:
-  type: <source kind>          # the only always-relevant field
-  # ... kind-specific fields below ...
+  type: landing                # the kind of source: the only field every source needs
+  path: "s3://landing/orders/*.csv"   # the rest depends on the kind
+  format: csv
 ```
 
 `type` selects the *kind* of source; the remaining fields are the knobs that kind uses. The sections below group them by kind, then by cross-cutting concern (load modes, partitioning, CDC, post-ingestion).
@@ -201,7 +202,7 @@ source:
   path: trip_requests                  # the event hub
   options:
     kind: eventhubs
-    connection_string: env:EVENTHUBS_RIDEFLOW_CONNECTION_STRING
+    connection_string: env:EVENTHUBS_LAKERIDE_CONNECTION_STRING
     starting_offsets: earliest         # earliest | latest — first run only
     checkpoint: "{log_root}/_checkpoints/trip_requests"
     trigger: available_now             # available_now (drain, then stop) | continuous
@@ -242,7 +243,7 @@ source:
   options:
     kind: pubsub
     topic: trip_requests
-    project: rideflow-dev
+    project: lakeride-dev
     credentials_json: env:PUBSUB_SERVICE_ACCOUNT_JSON
 ```
 
@@ -262,10 +263,10 @@ source:
 # Silver following a streaming Bronze, by position.
 source:
   type: stream
-  path: "table:{bronze_root}.bronze_rideflow_trip_requests"
+  path: "table:{bronze_root}.bronze_lakeride_trip_requests"
   options:
     kind: delta                        # or iceberg
-    checkpoint: "{log_root}/_checkpoints/silver_rideflow_trip_requests"
+    checkpoint: "{log_root}/_checkpoints/silver_lakeride_trip_requests"
 ```
 
 Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOptions`, `PubSubStreamOptions`, `FileStreamOptions`,
@@ -282,6 +283,8 @@ Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOpti
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental              # full | incremental | cdc
   watermark_field: updated_at         # what says a row is new
   watermark_strategy: max_target      # where the last loaded value is read from
@@ -291,6 +294,8 @@ Late rows, read again from a rolling window. Pair it with `strategy: merge`:
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental
   watermark_field: updated_at
   watermark_strategy: lookback
@@ -301,6 +306,8 @@ A date held in separate columns:
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental
   watermark_date_parts: [year, month, day]
 ```
@@ -362,6 +369,9 @@ For date-partitioned inputs, `SourcePartition` selects which partitions to read.
 
 ```yaml
 source:
+  type: landing
+  path: "s3://landing/orders"
+  format: parquet
   partition:
     format: "year=%Y/month=%m/day=%d"    # partition path layout
     lookback_days: 3
@@ -379,6 +389,9 @@ Once input is safely ingested, `post_ingestion` decides what happens to it — *
 
 ```yaml
 source:
+  type: landing
+  path: "s3://bucket/landing/orders/*.parquet"
+  format: parquet
   post_ingestion:
     action: delete           # delete | archive | retain
     cleanup_is_blocking: false
@@ -391,10 +404,13 @@ source:
 
 ## Resilience
 
-Transient source failures are retried per `RetryConfig`:
+A source has no retry setting. Retrying a failed read belongs to the runtime or the scheduler that starts the run: because a watermark moves only after a successful load, running the contract again picks up where it left off.
+
+Calls to an LLM are different, and can be retried from the contract (`RetryConfig`):
 
 ```yaml
-source:
+extraction:
+  provider: openai
   retry: { max_attempts: 3, backoff: exponential, initial_delay: 2.0 }
 ```
 

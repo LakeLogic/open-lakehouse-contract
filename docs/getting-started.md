@@ -4,29 +4,18 @@ An Open Lakehouse Contract is just a YAML file plus a JSON Schema to validate it
 
 ## 1. Validate a contract against the spec
 
-The spec is a single JSON Schema (Draft 2020-12): [`schema/open-lakehouse-contract.schema.json`](https://olc.lakelogic.io/schema/v1/open-lakehouse-contract.schema.json). Validate any OLC file against it with any JSON-Schema tool, in any language.
+The spec is a single JSON Schema (Draft 2020-12): [`schema/open-lakehouse-contract.schema.json`](https://olc.lakelogic.io/schema/v1/open-lakehouse-contract.schema.json). Validate any OLC file against it with any JSON-Schema tool, in any language, or with OLC's own command:
 
 ```bash
-pip install jsonschema pyyaml
-python tests/conformance.py     # validates examples/ + tests/ against the schema
+pip install open-lakehouse-contract
+olc validate orders.olc.yaml      # the file you write in step 2
 ```
 
-Expected output:
-
-```
-  PASS  (expect valid)   examples/orders.olc.yaml
-  PASS  (expect valid)   tests/valid/minimal.yaml
-  PASS  (expect invalid) tests/invalid/fields_not_a_list.yaml
-  PASS  (expect invalid) tests/invalid/info_wrong_type.yaml
-
-OK  - all conformance checks passed
-```
-
-See the [Conformance Suite](reference/conformance.md) for how the corpus is structured.
+It prints `OK` for a valid file. For anything else it names the key that is wrong and, when one is close, the right one. See [CLI](reference/cli.md) for every option.
 
 ## 2. Write your first contract
 
-The smallest valid contract declares its `version`, identity, and data model:
+The smallest valid contract declares its `version`, identity, and data model. Save it as `orders.olc.yaml`:
 
 ```yaml
 version: 1.0.0
@@ -41,7 +30,7 @@ model:
 primary_key: [order_id]
 ```
 
-Add governance as you need it — quality rules, PII masking, lineage, materialization:
+Add governance as you need it — quality rules, PII masking, lineage, materialization. Add this to the same file:
 
 ```yaml
 quality:
@@ -53,7 +42,11 @@ lineage:
   enabled: true            # provenance columns injected on every row
 materialization:
   strategy: merge          # converge the target to the declared shape
-  format: iceberg
+  format: delta
+  target_path: output/orders
+quarantine:
+  enabled: true
+  target: output/orders_quarantine   # rows that fail a rule, with the reason
 ```
 
 The full vocabulary is in the [Field Reference](reference/schema.md); a complete annotated example is [`examples/orders.olc.yaml`](https://github.com/LakeLogic/open-lakehouse-contract/blob/main/examples/orders.olc.yaml).
@@ -67,22 +60,30 @@ pip install lakelogic
 ```
 
 ```python
+import polars as pl
 from lakelogic import DataProcessor
 
-proc = DataProcessor("orders.olc.yaml", engine="duckdb")  # or "spark" / "polars"
-good, bad = proc.run(source_dataframe)  # validate + quarantine
+orders = pl.DataFrame({"order_id": [1, 2, 3], "amount": [10.0, -5.0, 7.5]})
+
+proc = DataProcessor("orders.olc.yaml", engine="polars")  # or "duckdb" / "spark"
+good, bad = proc.run(orders)  # validate + quarantine
 proc.materialize(good, bad)  # write per `materialization`
+print(len(good), "accepted,", len(bad), "quarantined")  # 2 accepted, 1 quarantined
 ```
+
+Save it as `run.py` beside the contract and run `python run.py`. The order with a negative amount goes to `output/orders_quarantine`; the other two are in `output/orders`.
 
 The *same* contract runs unchanged on another engine, table format, or platform — that's the whole point. Pick your backend on the [Providers](providers/index.md) pages.
 
 ## 4. Keep the schema honest
 
-The JSON Schema is **generated** from the reference framework's typed models — never hand-edited — so the standard tracks a working implementation instead of rotting:
+The JSON Schema is **generated** from the typed models in this repository (`olc/models/`) — never hand-edited — so the specification tracks a working implementation instead of rotting:
 
 ```bash
-pip install lakelogic
-python scripts/generate_schema.py     # schema/ ← the Pydantic DataContract model
+git clone https://github.com/LakeLogic/open-lakehouse-contract.git
+cd open-lakehouse-contract
+pip install -e ".[models]"
+python scripts/generate_schema.py     # schema/ ← the Pydantic model, OLCContractV1
 ```
 
 Read why that matters in [Why Pydantic](concepts/why-pydantic.md).

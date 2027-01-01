@@ -2,11 +2,11 @@
 
 **Engine:** Spark (AWS Glue) · **Format:** Iceberg · **Storage:** Glue Data Catalog + S3 · **Status:** ✅ Live.
 
-**Reference data mesh lakehouse:** `lakelogic-aws-data-mesh-lakehouse` *(coming soon — repo is private for now)* — the full runnable RideFlow mesh lives there: the Glue-job deploy, and the Glue-registered Iceberg tables it materializes on S3 (reference + marketplace domains; one Silver job is parked on Glue's Spark 3.5 — see below).
+**Reference data mesh lakehouse:** on request — the full runnable LakeRide mesh: the Glue-job deploy, and the Glue-registered Iceberg tables it materializes on S3 (reference + marketplace domains; one Silver job is parked on Glue's Spark 3.5 — see below).
 
 ## The same contract
 
-No change from the [canonical RideFlow contract](index.md#what-same-contract-means-here) — RideFlow being the fictional ride-hailing company (like Uber) used throughout. Backend choices:
+No change from the [canonical LakeRide contract](index.md#what-same-contract-means-here). Backend choices:
 
 ```yaml
 materialization:

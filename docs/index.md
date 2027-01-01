@@ -1,11 +1,11 @@
 ---
 title: Open Lakehouse Contract
-description: The open standard for portable, executable lakehouse data contracts.
+description: The open specification for portable, executable lakehouse data contracts.
 ---
 
 <img src="assets/olc_banner_dark.png#only-dark" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. A compatible runtime validates and executes them; LakeLogic Core is the reference runtime." width="100%"><img src="assets/olc_banner_light.png#only-light" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. A compatible runtime validates and executes them; LakeLogic Core is the reference runtime." width="100%">
 
-# The open standard for portable, executable lakehouse data contracts
+# The open specification for portable, executable lakehouse data contracts
 
 Define a data product's sources, schema, ownership, quality rules, PII handling, lineage, service levels (SLAs and SLOs), transformations and materialisation in one portable, vendor-neutral contract.
 
@@ -65,7 +65,7 @@ OLC itself does not move or transform data. A conforming runtime reads the contr
 
 - :material-book-open-page-variant: **[Understand OLC](concepts/what-is-olc.md)**
 
-    Learn what belongs in the standard and what belongs to a runtime.
+    Learn what belongs in the specification and what belongs to a runtime.
 
 - :material-code-json: **[Use the reference](reference/schema.md)**
 
@@ -87,6 +87,6 @@ OLC itself does not move or transform data. A conforming runtime reads the contr
 
 ## Current scope
 
-OLC defines one data-product contract. It does not define infrastructure or a multi-contract mesh registry. Runtime and provider support varies, so the [conformance suite](reference/conformance.md) and [provider matrix](providers/index.md) are the source of truth for tested behaviour.
+OLC defines the contract for one dataset, and the `_domain.yaml` and `_system.yaml` files that hold what a domain's contracts share. It does not define infrastructure. Runtime and provider support varies, so the [conformance suite](reference/conformance.md) and [provider matrix](providers/index.md) are the source of truth for tested behaviour.
 
 OLC v1 is under active development and is licensed under Apache 2.0.

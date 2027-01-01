@@ -40,7 +40,7 @@ The `server` block (the target/output connection) also carries `post_ingestion`,
 server:
   type: delta
   path: "abfss://lake@acct.dfs.core.windows.net/silver/orders"
-  mode: merge
+  mode: ingest
   post_ingestion: { action: archive, archive_path: "abfss://lake@acct.dfs.core.windows.net/_archive/orders" }
 ```
 
@@ -50,5 +50,5 @@ Cleanup is one part of the run lifecycle. The neighbours:
 
 - **Incremental watermark** — [`load_mode: incremental`](ingestion.md#load-modes) persists a watermark so each run only processes new input. Combined with `action: delete`, the landing zone stays small and each file is processed exactly once.
 - **Empty input** — `source.empty_behavior: skip | fail` decides whether "no new files" is a no-op or an error.
-- **Retry** — `source.retry` (`RetryConfig`: `max_attempts`, `backoff`, `initial_delay`) retries transient read failures before any cleanup happens.
+- **Failed reads** — cleanup happens only after a successful run, so a run that fails leaves its input in place for the next attempt. See [Resilience](ingestion.md#resilience).
 - **Reprocessing** — [`materialization.reprocess_policy`](materialization.md#reprocessing) governs bounded re-runs over a date window without duplicating rows.

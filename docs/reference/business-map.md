@@ -49,11 +49,46 @@ story:                                    # optional · the business process, in
 | `conditions.<name>` | A named state of the concept, agreed once for the domain. See [shared conditions](#shared-conditions). |
 | `relationships[].verb` | A plain verb, read `from verb to`: *Rider books Trip*. |
 | `relationships[].cardinality` | `one_to_one`, `one_to_many`, `many_to_one`, `many_to_many`, `unknown`. `unknown` is a real answer — never replace it with a guess. |
+| `relationships[].at_least_one` | `true`: every `from` has one or more `to`. Left out means *not stated*, never "none is allowed". See [relationship checks](#relationship-checks). |
+| `relationships[].join` | The dataset and column on each side, or a list of columns when the key has several. |
+| `relationships[].checks` | The checks people approved: `to_exists`, `from_has_one`, `only_one`. |
 | `story.steps[].kind` | `step` (default), `branch` (an alternative to the steps sharing its `after`), `gap` (a step the business has that no contract records yet). |
 
 Validation checks that story step ids are unique, that every `after` names a step in the story, and that every
 `actor` is one of `actors`. `concepts`, `relationships`, `story` and [`goals`](#goals) are **domain-only**: a `_system.yaml` does not
 declare them.
+
+## Relationship checks
+
+A relationship can also say how its two datasets join, and which checks people agreed on. A runtime then tests the
+data against the statement. LakeLogic Core runs these checks from version 2.22.
+
+```yaml
+# _domain.yaml
+relationships:
+  - from: Order
+    verb: includes
+    to: Order line
+    cardinality: one_to_many
+    at_least_one: true                      # every order has one or more lines
+    join:
+      from: {dataset: silver_orders, column: order_id}
+      to: {dataset: silver_order_lines, column: order_id}
+    checks: [to_exists, from_has_one]
+```
+
+| Check | What it finds | Needs |
+|---|---|---|
+| `to_exists` | Order lines whose order does not exist | `one_to_many` or `one_to_one` |
+| `from_has_one` | Orders with no line | the same, and `at_least_one: true` |
+| `only_one` | Orders with more than one, where one is the limit | `one_to_one` |
+
+- `checks` needs `join`. A `many_to_one` relationship is stated from its other side to be checked.
+- A relationship check runs **after both datasets have loaded** and **only reports**. No row is quarantined by one. To
+  refuse rows during a load, use a contract's [`referential_integrity`](quality.md) rule instead.
+- When the key has several columns, list them in the same order on both sides:
+  `{dataset: silver_policy_versions, column: [policy_id, version_no]}`.
+- An empty joining column is not a broken link, so `to_exists` does not report it. "Must not be empty" is a separate rule.
 
 ## Shared conditions
 

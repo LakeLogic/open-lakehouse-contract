@@ -47,24 +47,24 @@ Read it as: **ODCS says what the data product *is and promises*; OLC says how th
 The reference framework imports ODCS and can export back to it, so the two aren't a fork in the road:
 
 ```python
+import yaml
 from lakelogic.core.models import DataContract
 
-contract = DataContract.from_odcs("orders.odcs.yaml")  # ingest an ODCS contract
+with open("orders.odcs.yaml", encoding="utf-8") as f:
+    contract = DataContract(**yaml.safe_load(f))  # an ODCS document is recognised and converted
 # ... run it: validate, quarantine, materialize ...
-odcs = contract.to_odcs()  # emit ODCS back out
+odcs = contract.to_odcs()  # emit ODCS back out, as a dictionary
 ```
 
-There's also a CLI export (`lakelogic export-odcs`) in the reference framework.
+There's also a CLI export in the reference framework: `lakelogic export-odcs --contract orders.olc.yaml --output orders.odcs.yaml`.
 
 ## Two contracts, one framework model
 
-The most powerful mode isn't converting one to the other — it's letting each own what it's best at, and resolving both into a single framework model. The reference framework validates either, and can run OLC *with* an ODCS agreement alongside:
+The most powerful mode isn't converting one to the other — it's letting each own what it's best at, and resolving both into a single framework model. The reference framework validates either one today. Running OLC *with* an ODCS agreement alongside is **proposed**, not built:
 
 ```bash
-lakelogic validate product.odcs.yaml          # validate the agreement
-lakelogic validate product.olc.yaml           # validate the execution contract
-lakelogic run product.olc.yaml \              # run OLC, resolving the ODCS agreement
-  --data-contract product.odcs.yaml            #   (proposed)
+lakelogic validate --contract product.odcs.yaml    # validate the agreement
+lakelogic validate --contract product.olc.yaml     # validate the execution contract
 ```
 
 ```mermaid
@@ -97,7 +97,7 @@ The ODCS document stays the organisation's data-product *agreement*; the OLC fil
       row_rules:
         - { name: valid_customer, sql: "customer_id IS NOT NULL" }
     ```
-    This `data_contract:` binding and the `--data-contract` flag are **proposed** — not in the v1 schema yet. Today, use the [round-trip](#round-trip-interop) (`from_odcs` / `to_odcs`).
+    This `data_contract:` binding and the `--data-contract` flag are **proposed** — not in the v1 schema yet. Today, use the [round-trip](#round-trip-interop) (load the ODCS document, then `to_odcs`).
 
 ## Native vocabulary, ODCS aliases
 

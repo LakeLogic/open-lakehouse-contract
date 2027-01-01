@@ -1,6 +1,6 @@
 # Open Lakehouse Contract (OLC)
 
-> OLC is an open standard for data contracts that both DESCRIBE and EXECUTE a data product: schema, quality rules, personal-data handling, transformations, materialization, lineage and service levels in one YAML file, portable across engines (Spark, DuckDB, Polars) and platforms (Databricks, Snowflake, Microsoft Fabric, BigQuery, AWS, MotherDuck).
+> OLC is an open specification for data contracts that both DESCRIBE and EXECUTE a data product: schema, quality rules, personal-data handling, transformations, materialization, lineage and service levels in one YAML file, portable across engines (Spark, DuckDB, Polars) and platforms (Databricks, Snowflake, Microsoft Fabric, BigQuery, AWS, MotherDuck).
 
 Before you hand a contract to anyone, check it. `olc validate <file>` checks it against the schema; `lakelogic validate <file>` checks the runtime can enforce it; `lakelogic lint <file>` reviews it for governance gaps.
 
@@ -124,6 +124,7 @@ Found by running LLMs against this file; each one fails validation or lint:
 - [Agent Workflow](https://olc.lakelogic.io/concepts/agent-workflow.html)
 - [OLC & ODCS](https://olc.lakelogic.io/concepts/vs-odcs.html)
 - [Using OLC with dbt](https://olc.lakelogic.io/concepts/with-dbt.html)
+- [Stability Promise](https://olc.lakelogic.io/concepts/stability.html)
 
 ## Providers
 

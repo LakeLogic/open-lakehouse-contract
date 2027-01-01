@@ -13,7 +13,7 @@ becomes a repeatable guarantee instead of prose.
 |---|---|
 | `document` | Contract validates against the JSON Schema (see `../schema` + drift gate) |
 | `core-runtime` | Schema, quality and quarantine semantics |
-| `materialization` | append / overwrite / merge / SCD2 state |
+| `materialization` | append / overwrite / replace_partitions / replace_keys / merge / SCD2 state |
 | `operational` | lineage, SLOs, run metadata, failure semantics |
 | `provider` | a real platform adapter passes the applicable suite |
 

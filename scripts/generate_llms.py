@@ -170,7 +170,7 @@ def render_llms() -> str:
     out = [
         "# Open Lakehouse Contract (OLC)",
         "",
-        "> OLC is an open standard for data contracts that both DESCRIBE and EXECUTE a data product: "
+        "> OLC is an open specification for data contracts that both DESCRIBE and EXECUTE a data product: "
         "schema, quality rules, personal-data handling, transformations, materialization, lineage and "
         "service levels in one YAML file, portable across engines (Spark, DuckDB, Polars) and platforms "
         "(Databricks, Snowflake, Microsoft Fabric, BigQuery, AWS, MotherDuck).",

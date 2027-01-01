@@ -2,7 +2,7 @@
 
 This is the single, PUBLIC definition of what a valid OLC contract is. The JSON
 Schema in ``schema/`` is generated from this model (``scripts/generate_schema.py``),
-so an external contributor can regenerate the open standard with **no private
+so an external contributor can regenerate the open specification with **no private
 dependency**. The LakeLogic reference runtime consumes this same model.
 
 Constraints live HERE, in Pydantic — root ``extra="forbid"``, SemVer ``version``,

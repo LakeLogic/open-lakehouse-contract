@@ -1,6 +1,6 @@
 # Materialization & Storage
 
-Materialization is **declarative convergence**: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The `materialization` block (`Materialization`, 18 fields) chooses the write strategy, table format, partitioning, history handling, and delete semantics.
+Materialization is **declarative convergence**: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The `materialization` block (`Materialization`) chooses the write strategy, table format, partitioning, history handling, and delete semantics.
 
 !!! abstract "Powered by"
     `Materialization` is a **Pydantic** model. The write goes through the format's library: **Delta** via **deltalake** (delta-rs) on DuckDB/Polars or **delta-spark** on **PySpark**; **Iceberg** via **pyiceberg** (+ a catalog such as Glue) or the Iceberg Spark framework; **DuckLake** via DuckDB's **`ducklake`** extension; plain Parquet via **pyarrow**.
@@ -9,7 +9,7 @@ Materialization is **declarative convergence**: the contract declares the desire
 
 ```yaml
 materialization:
-  strategy: merge            # append | merge | scd2 | overwrite
+  strategy: merge            # append | merge | scd2 | overwrite | replace_partitions | replace_keys
   format: iceberg            # delta | iceberg | ducklake | parquet | native
   location: "s3://lake/silver/orders"    # or target_path
   partition_by: [order_date]
@@ -25,6 +25,8 @@ materialization:
 | `merge` | …latest row per `primary_key` (upsert). A declared column the batch does not carry is left as it is on matched rows (not set to null). |
 | `scd2` | …full history — a slowly-changing dimension with validity windows. |
 | `overwrite` | …exactly the current batch (replace). |
+| `replace_partitions` | …the current batch in the partitions it has rows for, and everything already stored in the others. Needs `partition_by`. |
+| `replace_keys` | …the current batch for the keys it holds, and everything already stored for other keys. Needs `replace_keys`. |
 
 | Field | Purpose |
 |---|---|
@@ -36,6 +38,52 @@ materialization:
 | `merge_dedup_guard` | Guard against duplicate keys within a merge batch. |
 | `table_properties` | Format-specific table properties passed through to the writer. |
 | `compaction` | Compaction/optimize settings for the table. |
+
+## Replacing only some partitions
+
+`strategy: replace_partitions` is for a load that rebuilds whole days (or regions, or batches) at a
+time: `INSERT OVERWRITE ... PARTITION`, a dynamic partition overwrite, or a delete by day followed
+by an insert.
+
+LakeLogic Core runs it from version 2.22.
+
+```yaml
+materialization:
+  strategy: replace_partitions
+  partition_by: [order_date]
+```
+
+- A partition the batch has **any** row for is replaced by exactly the batch's rows.
+- A partition the batch has **no** row for is left as it is. A day whose rows were all removed at
+  source is therefore not emptied.
+- A batch with **no rows** changes nothing.
+- Rows whose partition column is empty are a partition of their own.
+- Every `partition_by` column must be in the data; the run is refused otherwise.
+- No key is needed: rows inside a replaced partition may repeat.
+
+It needs a lakehouse or warehouse table. `format: database` and `format: dlt` refuse it.
+
+## Replacing everything held for a key
+
+`strategy: replace_keys` is for a load that sends a whole document again: an invoice with all its
+lines, an order with all its items. The old way was a delete by key followed by an insert.
+
+LakeLogic Core runs it from version 2.22.
+
+```yaml
+materialization:
+  strategy: replace_keys
+  replace_keys: [invoice_id]
+```
+
+- Every stored row whose key the batch brings is removed, and all the batch's rows are added. An
+  invoice sent again with fewer lines therefore loses the old ones, which a merge on the line would keep.
+- A key the batch does **not** bring is left as it is.
+- A row with **no** key replaces nothing and is added.
+- The write is all or nothing.
+
+Use `replace_partitions` for whole days, and `merge` when each row has a key of its own. It needs a
+Delta, Iceberg or DuckLake table, or a warehouse table on Snowflake or BigQuery.
 
 ## Defaults from the system config
 

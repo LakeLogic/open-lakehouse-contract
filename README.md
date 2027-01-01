@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LakeLogic/open-lakehouse-contract/main/assets/olc_banner_light.png">
-  <img src="https://raw.githubusercontent.com/LakeLogic/open-lakehouse-contract/main/assets/olc_banner_dark.png" width="100%" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. An open contract format for sources, schemas, quality rules and processing steps. The standard is a portable contract.yaml; a compatible runtime validates and executes it on Spark, DuckDB or Polars, writing Delta, Iceberg or DuckLake. LakeLogic Core is the reference runtime.">
+  <img src="https://raw.githubusercontent.com/LakeLogic/open-lakehouse-contract/main/assets/olc_banner_dark.png" width="100%" alt="Open Lakehouse Contract: define your lakehouse data contracts in YAML. An open contract format for sources, schemas, quality rules and processing steps. The specification is a portable contract.yaml; a compatible runtime validates and executes it on Spark, DuckDB or Polars, writing Delta, Iceberg or DuckLake. LakeLogic Core is the reference runtime.">
 </picture>
 
 # Open Lakehouse Contract
 
-**An open standard for lakehouse data contracts in YAML.**
+**An open specification for lakehouse data contracts in YAML.**
 
 [Documentation](https://olc.lakelogic.io/) · [Quickstart](https://olc.lakelogic.io/getting-started.html) · [Contract reference](https://olc.lakelogic.io/reference/schema.html) · [Compatibility evidence](https://olc.lakelogic.io/providers/index.html)
 
@@ -62,7 +62,7 @@ The validator checks the contract's structure against the published JSON Schema;
 
 ## Execute with LakeLogic Core
 
-OLC is the standard. [LakeLogic Core](https://docs.lakelogic.io/) is the open-source reference runtime.
+OLC is the specification. [LakeLogic Core](https://docs.lakelogic.io/) is the open-source reference runtime.
 
 ```bash
 python -m pip install lakelogic
@@ -110,7 +110,8 @@ DuckDB and Polars run in the default executable-conformance suite. Other engines
 - [Contract reference](https://olc.lakelogic.io/reference/schema.html) — define sources, ownership, quality, transformation, lineage, service levels and materialisation.
 - [Conformance](https://olc.lakelogic.io/reference/conformance.html) — see how structural and runtime behaviour are tested.
 - [Providers](https://olc.lakelogic.io/providers/index.html) — inspect evidence and limitations by platform.
-- [OLC and ODCS](https://olc.lakelogic.io/concepts/vs-odcs.html) — understand how the standards complement each other.
+- [OLC and ODCS](https://olc.lakelogic.io/concepts/vs-odcs.html) — understand how OLC works alongside the Open Data Contract Standard.
+- [Stability promise](https://olc.lakelogic.io/concepts/stability.html) — see what stays the same between releases, and how much notice a change gets.
 
 Contributions are welcome. Start with the [contributing guide](https://olc.lakelogic.io/contributing.html).
 

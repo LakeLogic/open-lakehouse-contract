@@ -126,6 +126,75 @@ class DomainFileTest(unittest.TestCase):
                 }
             )
 
+    def _checked(self, **over: object) -> dict:
+        end = {"dataset": "silver_orders", "column": "order_id"}
+        rel = {
+            "from": "Order",
+            "verb": "includes",
+            "to": "Order line",
+            "cardinality": "one_to_many",
+            "at_least_one": True,
+            "join": {"from": end, "to": {**end, "dataset": "silver_order_lines"}},
+            "checks": ["to_exists", "from_has_one"],
+        }
+        return {"relationships": [{**rel, **over}]}
+
+    def test_relationship_checks_round_trip(self) -> None:
+        doc = self._checked()
+        domain = load_strict_domain(doc)
+        rel = domain.relationships[0]
+        self.assertEqual(rel.join.from_.dataset, "silver_orders")
+        self.assertEqual(
+            domain.model_dump(by_alias=True, exclude_unset=True)["relationships"],
+            doc["relationships"],
+        )
+
+    def test_a_key_of_several_columns_joins_in_order(self) -> None:
+        key = ["policy_id", "version_no"]
+        ends = {
+            "from": {"dataset": "silver_policy_version", "column": key},
+            "to": {"dataset": "gold_fact_premium", "column": key},
+        }
+        doc = self._checked(join=ends)
+        domain = load_strict_domain(doc)
+        self.assertEqual(domain.relationships[0].join.to.column, key)
+        self.assertEqual(
+            domain.model_dump(by_alias=True, exclude_unset=True)["relationships"],
+            doc["relationships"],
+        )
+        for wrong in ("policy_id", ["policy_id"], [], ["policy_id", "Policy_ID"], [" ", "version_no"]):
+            with self.subTest(wrong=wrong), self.assertRaises(Exception):
+                load_strict_domain(
+                    self._checked(join={**ends, "to": {"dataset": "gold_fact_premium", "column": wrong}})
+                )
+
+    def test_checks_left_out_are_not_stated(self) -> None:
+        rel = load_strict_domain(
+            {"relationships": [{"from": "A", "verb": "has", "to": "B"}]}
+        ).relationships[0]
+        self.assertIsNone(rel.at_least_one)
+        self.assertIsNone(rel.join)
+        self.assertEqual(rel.checks, [])
+
+    def test_checks_the_statement_does_not_support_are_refused(self) -> None:
+        cases = {
+            "no join": {"join": None},
+            "not stated": {"at_least_one": None},
+            "none is allowed": {"at_least_one": False},
+            "from the other side": {"cardinality": "many_to_one"},
+            "many to many": {"cardinality": "many_to_many"},
+            "unknown": {"cardinality": "unknown"},
+            "only one of many": {"checks": ["only_one"]},
+            "twice": {"checks": ["to_exists", "to_exists"]},
+            "misspelled": {"checks": ["to_exist"]},
+        }
+        for name, over in cases.items():
+            with self.subTest(name), self.assertRaises(Exception):
+                load_strict_domain(self._checked(**over))
+        load_strict_domain(
+            self._checked(cardinality="one_to_one", checks=["to_exists", "only_one"])
+        )
+
     def test_misspelled_concept_key_refused(self) -> None:
         with self.assertRaises(Exception):
             load_strict_domain({"concepts": {"Customer": {"defintion": "x"}}})

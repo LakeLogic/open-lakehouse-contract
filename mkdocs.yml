@@ -1,6 +1,6 @@
 site_name: Open Lakehouse Contract
 site_description: >
-  The open standard for portable, executable lakehouse data contracts. Define
+  The open specification for portable, executable lakehouse data contracts. Define
   the intent of a trusted data product in one vendor-neutral contract.
 site_url: https://olc.lakelogic.io/
 site_author: LakeLogic
@@ -63,6 +63,7 @@ nav:
       - Agent Workflow: concepts/agent-workflow.md
       - OLC & ODCS: concepts/vs-odcs.md
       - Using OLC with dbt: concepts/with-dbt.md
+      - Stability Promise: concepts/stability.md
   - Providers:
       - Overview (matrix): providers/index.md
       - DuckDB / DuckLake: providers/duckdb-ducklake.md
@@ -120,7 +121,7 @@ markdown_extensions:
   - tables
 
 extra_css:
-  - stylesheets/extra.css?v=9
+  - stylesheets/extra.css?v=10
 
 extra_javascript:
   - javascripts/theme-switcher.js

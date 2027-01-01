@@ -4,7 +4,11 @@ A contract *conforms* to OLC if it validates against the published JSON Schema. 
 
 ## Run it
 
+From a copy of the repository:
+
 ```bash
+git clone https://github.com/LakeLogic/open-lakehouse-contract.git
+cd open-lakehouse-contract
 pip install jsonschema pyyaml
 python tests/conformance.py
 ```
@@ -14,6 +18,7 @@ python tests/conformance.py
   PASS  (expect valid)   tests/valid/minimal.yaml
   PASS  (expect invalid) tests/invalid/fields_not_a_list.yaml
   PASS  (expect invalid) tests/invalid/info_wrong_type.yaml
+  ...
 
 OK  - all conformance checks passed
 ```
@@ -60,7 +65,7 @@ turning "one contract, any engine" into a repeatable guarantee instead of a clai
 |---|---|
 | `document` | Contract validates against the JSON Schema (the fixtures above). |
 | `core-runtime` | Schema, quality and quarantine semantics. |
-| `materialization` | append / overwrite / merge / SCD2 state. |
+| `materialization` | append / overwrite / replace_partitions / replace_keys / merge / SCD2 state. |
 | `operational` | lineage, SLOs, run metadata, failure semantics. |
 | `provider` | a real platform adapter passes the applicable suite. |
 

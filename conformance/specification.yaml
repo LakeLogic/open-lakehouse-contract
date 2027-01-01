@@ -3,7 +3,7 @@ description: Open Lakehouse Contract executable-conformance specification.
 levels:
   document: Contract validates against the JSON Schema.
   core-runtime: Schema, quality and quarantine semantics behave correctly.
-  materialization: append/overwrite/merge/SCD2 produce the required state.
+  materialization: append/overwrite/replace_partitions/replace_keys/merge/SCD2 produce the required state.
   operational: lineage, SLOs, run metadata and failure semantics behave correctly.
   provider: A real platform adapter passes the applicable behavioural suite.
 comparison_defaults:

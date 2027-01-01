@@ -14,29 +14,18 @@ An Open Lakehouse Contract is just a YAML file plus a JSON Schema to validate it
 
 ## 1. Validate a contract against the spec
 
-The spec is a single JSON Schema (Draft 2020-12): [`schema/open-lakehouse-contract.schema.json`](https://olc.lakelogic.io/schema/v1/open-lakehouse-contract.schema.json). Validate any OLC file against it with any JSON-Schema tool, in any language.
+The spec is a single JSON Schema (Draft 2020-12): [`schema/open-lakehouse-contract.schema.json`](https://olc.lakelogic.io/schema/v1/open-lakehouse-contract.schema.json). Validate any OLC file against it with any JSON-Schema tool, in any language, or with OLC's own command:
 
 ```bash
-pip install jsonschema pyyaml
-python tests/conformance.py     # validates examples/ + tests/ against the schema
+pip install open-lakehouse-contract
+olc validate orders.olc.yaml      # the file you write in step 2
 ```
 
-Expected output:
-
-```
-  PASS  (expect valid)   examples/orders.olc.yaml
-  PASS  (expect valid)   tests/valid/minimal.yaml
-  PASS  (expect invalid) tests/invalid/fields_not_a_list.yaml
-  PASS  (expect invalid) tests/invalid/info_wrong_type.yaml
-
-OK  - all conformance checks passed
-```
-
-See the [Conformance Suite](reference/conformance.md) for how the corpus is structured.
+It prints `OK` for a valid file. For anything else it names the key that is wrong and, when one is close, the right one. See [CLI](reference/cli.md) for every option.
 
 ## 2. Write your first contract
 
-The smallest valid contract declares its `version`, identity, and data model:
+The smallest valid contract declares its `version`, identity, and data model. Save it as `orders.olc.yaml`:
 
 ```yaml
 version: 1.0.0
@@ -51,7 +40,7 @@ model:
 primary_key: [order_id]
 ```
 
-Add governance as you need it — quality rules, PII masking, lineage, materialization:
+Add governance as you need it — quality rules, PII masking, lineage, materialization. Add this to the same file:
 
 ```yaml
 quality:
@@ -63,7 +52,11 @@ lineage:
   enabled: true            # provenance columns injected on every row
 materialization:
   strategy: merge          # converge the target to the declared shape
-  format: iceberg
+  format: delta
+  target_path: output/orders
+quarantine:
+  enabled: true
+  target: output/orders_quarantine   # rows that fail a rule, with the reason
 ```
 
 The full vocabulary is in the [Field Reference](reference/schema.md); a complete annotated example is [`examples/orders.olc.yaml`](https://github.com/LakeLogic/open-lakehouse-contract/blob/main/examples/orders.olc.yaml).
@@ -77,22 +70,30 @@ pip install lakelogic
 ```
 
 ```python
+import polars as pl
 from lakelogic import DataProcessor
 
-proc = DataProcessor("orders.olc.yaml", engine="duckdb")  # or "spark" / "polars"
-good, bad = proc.run(source_dataframe)  # validate + quarantine
+orders = pl.DataFrame({"order_id": [1, 2, 3], "amount": [10.0, -5.0, 7.5]})
+
+proc = DataProcessor("orders.olc.yaml", engine="polars")  # or "duckdb" / "spark"
+good, bad = proc.run(orders)  # validate + quarantine
 proc.materialize(good, bad)  # write per `materialization`
+print(len(good), "accepted,", len(bad), "quarantined")  # 2 accepted, 1 quarantined
 ```
+
+Save it as `run.py` beside the contract and run `python run.py`. The order with a negative amount goes to `output/orders_quarantine`; the other two are in `output/orders`.
 
 The *same* contract runs unchanged on another engine, table format, or platform — that's the whole point. Pick your backend on the [Providers](providers/index.md) pages.
 
 ## 4. Keep the schema honest
 
-The JSON Schema is **generated** from the reference framework's typed models — never hand-edited — so the standard tracks a working implementation instead of rotting:
+The JSON Schema is **generated** from the typed models in this repository (`olc/models/`) — never hand-edited — so the specification tracks a working implementation instead of rotting:
 
 ```bash
-pip install lakelogic
-python scripts/generate_schema.py     # schema/ ← the Pydantic DataContract model
+git clone https://github.com/LakeLogic/open-lakehouse-contract.git
+cd open-lakehouse-contract
+pip install -e ".[models]"
+python scripts/generate_schema.py     # schema/ ← the Pydantic model, OLCContractV1
 ```
 
 Read why that matters in [Why Pydantic](concepts/why-pydantic.md).
@@ -201,7 +202,7 @@ flowchart TD
     R1 --> E3[Polars]
 ```
 
-Two levels of pluggability: the **framework** that interprets the contract, and the **engine + format** it targets. The contract commits to neither — that's what keeps it an open standard rather than one vendor's config file.
+Two levels of pluggability: the **framework** that interprets the contract, and the **engine + format** it targets. The contract commits to neither — that's what keeps it an open specification rather than one vendor's config file.
 
 ## Scope — and non-goals
 
@@ -236,7 +237,7 @@ Source: https://olc.lakelogic.io/concepts/why-pydantic.html
 
 # Why Pydantic
 
-OLC has three layers — the **specification** (what the fields mean), its **JSON Schema** (machine-readable structure), and the **reference implementation** (executable behaviour). The JSON Schema is **not hand-written**: it's *derived* from the reference implementation's [Pydantic](https://docs.pydantic.dev) models. That's a deliberate choice — and the thing to be careful about is *not* to read it as "the Pydantic models **are** the specification." They're the reference implementation the schema is generated from; the spec is separable, and another framework in another language could implement it.
+OLC has three layers — the **specification** (what the fields mean), its **JSON Schema** (machine-readable structure), and the **reference implementation** (executable behaviour). The JSON Schema is **not hand-written**: it's *derived* from [Pydantic](https://docs.pydantic.dev) models kept in this repository (`olc/models/`), which the reference implementation builds on. That's a deliberate choice — and the thing to be careful about is *not* to read it as "the Pydantic models **are** the specification." They're the reference implementation the schema is generated from; the spec is separable, and another framework in another language could implement it.
 
 ## The rot problem
 
@@ -245,24 +246,24 @@ Hand-maintained schemas rot. The document says one thing, the implementation doe
 OLC removes that gap for the *machine-readable* layer: the **JSON Schema is generated from the reference models**, so the structural form can't drift from a working framework:
 
 ```bash
-python scripts/generate_schema.py     # schema/ ← DataContract.model_json_schema()
+python scripts/generate_schema.py     # schema/ ← OLCContractV1.model_json_schema()
 ```
 
 ```python
 # scripts/generate_schema.py (essence)
-from lakelogic.core.models import DataContract  # the reference implementation
+from olc.models import OLCContractV1  # the strict public model, in this repository
 
-schema = DataContract.model_json_schema()  # Pydantic → JSON Schema, for free
+schema = OLCContractV1.model_json_schema()  # Pydantic → JSON Schema, for free
 ```
 
-The published schema can't describe something the reference framework can't run, because it's *emitted by* that runtime's own type definitions. The machine-readable layer tracks a working implementation instead of a hand-kept document — while the specification itself stays framework-neutral.
+The reference framework builds its own contract model on these same types, and the executable conformance suite checks what it does with them. The machine-readable layer tracks a working implementation instead of a hand-kept document — while the specification itself stays framework-neutral.
 
 !!! note "Reference implementation ≠ specification"
-    The Pydantic models are the **reference implementation**, not the standard. The standard is *what the fields mean* (the [field reference](../reference/schema.md)) plus its structural form (the JSON Schema). Generating the schema from a real framework is a pragmatic way to keep them honest — not a claim that one vendor's Python classes are the spec. See [What is OLC? → independent of the framework](what-is-olc.md#the-contract-is-independent-of-the-framework).
+    The Pydantic models are the **reference implementation**, not the specification. The specification is *what the fields mean* (the [field reference](../reference/schema.md)) plus its structural form (the JSON Schema). Generating the schema from a real framework is a pragmatic way to keep them honest — not a claim that one vendor's Python classes are the spec. See [What is OLC? → independent of the framework](what-is-olc.md#the-contract-is-independent-of-the-framework).
 
 ## What Pydantic gives OLC
 
-- **A typed reference model.** `DataContract`, `Materialization`, `Quarantine`, `Link`, and the rest are ordinary Python classes with typed fields and validators — the *reference* model; the JSON Schema and the framework behavior both fall out of them.
+- **A typed reference model.** `OLCContractV1`, `Materialization`, `Quarantine`, `Link`, and the rest are ordinary Python classes with typed fields and validators — the *reference* model; the JSON Schema and the framework behavior both fall out of them.
 - **Language-neutral output.** `model_json_schema()` produces a standard **JSON Schema (Draft 2020-12)**. Any tool, in any language — Go, TypeScript, Rust, a CI linter — can validate OLC files without touching Python. The schema is the interop boundary.
 - **Validation for free.** The same Pydantic models that define the shape also *parse and validate* it at runtime, with precise, structured errors ("`model.fields.2.type` is not a valid type") rather than a vague failure.
 - **Evolvability.** Add a field to the model, regenerate, and the spec, the validator, and the framework all move together in one commit. Versioning is a property of the model, not a manual reconciliation.
@@ -271,18 +272,18 @@ The published schema can't describe something the reference framework can't run,
 
 ```mermaid
 flowchart TB
-    subgraph ref["Reference framework (LakeLogic)"]
-      M[Pydantic DataContract models]
+    subgraph ref["This repository (olc/models)"]
+      M[Pydantic contract models]
     end
-    M -->|model_json_schema()| S[open-lakehouse-contract.schema.json]
-    S -->|validate, any language| A[Your tools / CI / agents]
-    M -->|parse + execute| R[Framework: validate · quarantine · materialize]
+    M -->|"model_json_schema()"| S["open-lakehouse-contract.schema.json"]
+    S -->|"validate, any language"| A["Your tools / CI / agents"]
+    M -->|"build on, then execute"| R["Framework: validate · quarantine · materialize"]
 ```
 
 - **This repo** owns the canonical strict Pydantic model (`olc/models/`), generates the JSON Schema from it, and publishes both plus a conformance corpus. It is vendor-neutral: any framework can implement it, and anyone can regenerate the schema from public code — no private dependency.
-- **[LakeLogic](https://www.lakelogic.io)** is the reference framework that *consumes* this standard: it validates and executes the same contracts, and its behaviour is held to the model by the executable-conformance suite.
+- **[LakeLogic](https://www.lakelogic.io)** is the reference framework that *consumes* this specification: it validates and executes the same contracts, and its behaviour is held to the model by the executable-conformance suite.
 
-That's the honest version of "open standard + reference implementation": the standard is a *file you can validate against in any language*, generated from a *public* model in this repo — not extracted from a private runtime.
+That's the honest version of "open specification + reference implementation": the specification is a *file you can validate against in any language*, generated from a *public* model in this repo — not extracted from a private runtime.
 
 ## For agents, especially
 
@@ -611,7 +612,7 @@ The verbs stay identical; only the wrapper differs — **all eleven ship today**
 > **Test it in Claude Code:** in a repo with `*.olc.yaml`, run `/olc:validate` (validates against the schema — works now), `/olc:contract "<intent>"`, or `/olc:review` (the merge gate). **In ChatGPT:** the same verbs run as Codex prompts, or use a Custom GPT with the schema as knowledge for the web.
 
 !!! note "Where the line sits (open vs. enterprise)"
-    The AI integration, the CLI, the skills, and the reference framework (**LakeLogic Core**) are **open** — no cloud dependency. **LakeLogic Cloud** is the enterprise layer *around* the standard: estate-wide context, telemetry history, Jira/organisational graph, policy & trust, collaboration, managed agents. The open standard is the entry point; the cloud is the enterprise convenience — never a gate on adoption.
+    The AI integration, the CLI, the skills, and the reference framework (**LakeLogic Core**) are **open** — no cloud dependency. **LakeLogic Cloud** is the enterprise layer *around* the specification: estate-wide context, telemetry history, Jira/organisational graph, policy & trust, collaboration, managed agents. The open specification is the entry point; the cloud is the enterprise convenience — never a gate on adoption.
 
 ## What's real today vs. proposed
 
@@ -679,24 +680,24 @@ Read it as: **ODCS says what the data product *is and promises*; OLC says how th
 The reference framework imports ODCS and can export back to it, so the two aren't a fork in the road:
 
 ```python
+import yaml
 from lakelogic.core.models import DataContract
 
-contract = DataContract.from_odcs("orders.odcs.yaml")  # ingest an ODCS contract
+with open("orders.odcs.yaml", encoding="utf-8") as f:
+    contract = DataContract(**yaml.safe_load(f))  # an ODCS document is recognised and converted
 # ... run it: validate, quarantine, materialize ...
-odcs = contract.to_odcs()  # emit ODCS back out
+odcs = contract.to_odcs()  # emit ODCS back out, as a dictionary
 ```
 
-There's also a CLI export (`lakelogic export-odcs`) in the reference framework.
+There's also a CLI export in the reference framework: `lakelogic export-odcs --contract orders.olc.yaml --output orders.odcs.yaml`.
 
 ## Two contracts, one framework model
 
-The most powerful mode isn't converting one to the other — it's letting each own what it's best at, and resolving both into a single framework model. The reference framework validates either, and can run OLC *with* an ODCS agreement alongside:
+The most powerful mode isn't converting one to the other — it's letting each own what it's best at, and resolving both into a single framework model. The reference framework validates either one today. Running OLC *with* an ODCS agreement alongside is **proposed**, not built:
 
 ```bash
-lakelogic validate product.odcs.yaml          # validate the agreement
-lakelogic validate product.olc.yaml           # validate the execution contract
-lakelogic run product.olc.yaml \              # run OLC, resolving the ODCS agreement
-  --data-contract product.odcs.yaml            #   (proposed)
+lakelogic validate --contract product.odcs.yaml    # validate the agreement
+lakelogic validate --contract product.olc.yaml     # validate the execution contract
 ```
 
 ```mermaid
@@ -729,7 +730,7 @@ The ODCS document stays the organisation's data-product *agreement*; the OLC fil
       row_rules:
         - { name: valid_customer, sql: "customer_id IS NOT NULL" }
     ```
-    This `data_contract:` binding and the `--data-contract` flag are **proposed** — not in the v1 schema yet. Today, use the [round-trip](#round-trip-interop) (`from_odcs` / `to_odcs`).
+    This `data_contract:` binding and the `--data-contract` flag are **proposed** — not in the v1 schema yet. Today, use the [round-trip](#round-trip-interop) (load the ODCS document, then `to_odcs`).
 
 ## Native vocabulary, ODCS aliases
 
@@ -842,6 +843,63 @@ If the same metric is defined in both places, choose one as the source. OLC does
 
 
 ================================================================================
+# Concepts: Stability Promise
+Source: https://olc.lakelogic.io/concepts/stability.html
+================================================================================
+
+---
+title: Stability promise
+description: What stays the same between OLC releases, how much notice a change gets, and what 1.0 will mean.
+---
+
+# Stability promise
+
+A contract you write today should still work after you upgrade. This page says what we promise, what we do not, and how to check.
+
+## Where OLC is today
+
+OLC is an **open specification** in beta, below version 1.0. It is maintained by LakeLogic, and [LakeLogic Core](https://docs.lakelogic.io/) is the only runtime we know of that executes it. New optional settings are still being added.
+
+## What we promise
+
+1. **A valid contract stays valid.** A minor or patch release does not refuse a contract the previous release accepted, except as listed below.
+2. **It keeps its meaning.** The same contract gives the same result for the same data. We do not quietly change a default.
+3. **Renames keep the old name.** The old spelling goes on working until the notice period ends.
+4. **Removals get notice.** A setting is marked deprecated at least **six months** before it is removed. The changelog names what replaces it.
+5. **An upgrade comes with its fix.** When a contract has to change, the release says exactly what to change, and includes a command that does it wherever that can be done safely.
+
+## The exceptions
+
+We may change something without the notice period when:
+
+- it is a **security or data loss** problem;
+- a setting **never had any effect**, so refusing it shows a mistake that was already there;
+- a runtime did not do what the specification says. The runtime is then corrected.
+
+Each one is listed under **Breaking** in the [changelog](https://github.com/LakeLogic/open-lakehouse-contract/blob/main/CHANGELOG.md), with the reason.
+
+## How often it changes
+
+New settings are released together, **at most once a month**. Fixes are released when they are ready.
+
+## How to rely on it
+
+- **Pin the version** you validate with, and upgrade on purpose: `pip install "open-lakehouse-contract==X.Y.Z"`.
+- **Validate in CI** with `olc validate`, before the upgrade reaches production.
+- **Check a runtime** against the [conformance suite](../reference/conformance.md), which compares behaviour, not only structure.
+
+## What 1.0 will mean
+
+We will call it 1.0 when all of these are true:
+
+- no contract has needed a change to stay valid for six months;
+- contracts from earlier releases are checked automatically before every release;
+- at least one organisation outside LakeLogic runs it in production and agrees to be named.
+
+From 1.0, a breaking change needs a new major version, and the previous one is supported for at least **twelve months**.
+
+
+================================================================================
 # Reference: Overview & Libraries
 Source: https://olc.lakelogic.io/reference/schema.html
 ================================================================================
@@ -936,7 +994,7 @@ The contract is portable because each concern is implemented by a well-known lib
 
 | Field | Purpose | Reference |
 |---|---|---|
-| `materialization` | `strategy` (append / merge / scd2 / overwrite) + `format` (delta / iceberg / ducklake / native). The declarative-convergence target. | [Materialization & Storage](materialization.md) |
+| `materialization` | `strategy` (append / merge / scd2 / overwrite / replace_partitions) + `format` (delta / iceberg / ducklake / native). The declarative-convergence target. | [Materialization & Storage](materialization.md) |
 | `dataset` | Dataset-level materialization/registration attributes. | [Materialization & Storage](materialization.md) |
 | `server` | Target server/warehouse connection context. | [Post-Ingestion Lifecycle](lifecycle.md#same-control-on-the-server-block) |
 | `environments` | Per-environment overrides (dev / staging / prod). | [Materialization & Storage](materialization.md) |
@@ -1431,8 +1489,9 @@ Everything about *where the data comes from* lives under the `source` block (the
 
 ```yaml
 source:
-  type: <source kind>          # the only always-relevant field
-  # ... kind-specific fields below ...
+  type: landing                # the kind of source: the only field every source needs
+  path: "s3://landing/orders/*.csv"   # the rest depends on the kind
+  format: csv
 ```
 
 `type` selects the *kind* of source; the remaining fields are the knobs that kind uses. The sections below group them by kind, then by cross-cutting concern (load modes, partitioning, CDC, post-ingestion).
@@ -1628,7 +1687,7 @@ source:
   path: trip_requests                  # the event hub
   options:
     kind: eventhubs
-    connection_string: env:EVENTHUBS_RIDEFLOW_CONNECTION_STRING
+    connection_string: env:EVENTHUBS_LAKERIDE_CONNECTION_STRING
     starting_offsets: earliest         # earliest | latest — first run only
     checkpoint: "{log_root}/_checkpoints/trip_requests"
     trigger: available_now             # available_now (drain, then stop) | continuous
@@ -1669,7 +1728,7 @@ source:
   options:
     kind: pubsub
     topic: trip_requests
-    project: rideflow-dev
+    project: lakeride-dev
     credentials_json: env:PUBSUB_SERVICE_ACCOUNT_JSON
 ```
 
@@ -1689,10 +1748,10 @@ source:
 # Silver following a streaming Bronze, by position.
 source:
   type: stream
-  path: "table:{bronze_root}.bronze_rideflow_trip_requests"
+  path: "table:{bronze_root}.bronze_lakeride_trip_requests"
   options:
     kind: delta                        # or iceberg
-    checkpoint: "{log_root}/_checkpoints/silver_rideflow_trip_requests"
+    checkpoint: "{log_root}/_checkpoints/silver_lakeride_trip_requests"
 ```
 
 Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOptions`, `PubSubStreamOptions`, `FileStreamOptions`,
@@ -1709,6 +1768,8 @@ Every key is listed under `EventHubsOptions`, `KafkaOptions`, `KinesisStreamOpti
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental              # full | incremental | cdc
   watermark_field: updated_at         # what says a row is new
   watermark_strategy: max_target      # where the last loaded value is read from
@@ -1718,6 +1779,8 @@ Late rows, read again from a rolling window. Pair it with `strategy: merge`:
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental
   watermark_field: updated_at
   watermark_strategy: lookback
@@ -1728,6 +1791,8 @@ A date held in separate columns:
 
 ```yaml
 source:
+  type: table
+  path: "table:bronze.orders"
   load_mode: incremental
   watermark_date_parts: [year, month, day]
 ```
@@ -1789,6 +1854,9 @@ For date-partitioned inputs, `SourcePartition` selects which partitions to read.
 
 ```yaml
 source:
+  type: landing
+  path: "s3://landing/orders"
+  format: parquet
   partition:
     format: "year=%Y/month=%m/day=%d"    # partition path layout
     lookback_days: 3
@@ -1806,6 +1874,9 @@ Once input is safely ingested, `post_ingestion` decides what happens to it — *
 
 ```yaml
 source:
+  type: landing
+  path: "s3://bucket/landing/orders/*.parquet"
+  format: parquet
   post_ingestion:
     action: delete           # delete | archive | retain
     cleanup_is_blocking: false
@@ -1818,10 +1889,13 @@ source:
 
 ## Resilience
 
-Transient source failures are retried per `RetryConfig`:
+A source has no retry setting. Retrying a failed read belongs to the runtime or the scheduler that starts the run: because a watermark moves only after a successful load, running the contract again picks up where it left off.
+
+Calls to an LLM are different, and can be retried from the contract (`RetryConfig`):
 
 ```yaml
-source:
+extraction:
+  provider: openai
   retry: { max_attempts: 3, backoff: exponential, initial_delay: 2.0 }
 ```
 
@@ -1903,7 +1977,7 @@ The `server` block (the target/output connection) also carries `post_ingestion`,
 server:
   type: delta
   path: "abfss://lake@acct.dfs.core.windows.net/silver/orders"
-  mode: merge
+  mode: ingest
   post_ingestion: { action: archive, archive_path: "abfss://lake@acct.dfs.core.windows.net/_archive/orders" }
 ```
 
@@ -1913,7 +1987,7 @@ Cleanup is one part of the run lifecycle. The neighbours:
 
 - **Incremental watermark** — [`load_mode: incremental`](ingestion.md#load-modes) persists a watermark so each run only processes new input. Combined with `action: delete`, the landing zone stays small and each file is processed exactly once.
 - **Empty input** — `source.empty_behavior: skip | fail` decides whether "no new files" is a no-op or an error.
-- **Retry** — `source.retry` (`RetryConfig`: `max_attempts`, `backoff`, `initial_delay`) retries transient read failures before any cleanup happens.
+- **Failed reads** — cleanup happens only after a successful run, so a run that fails leaves its input in place for the next attempt. See [Resilience](ingestion.md#resilience).
 - **Reprocessing** — [`materialization.reprocess_policy`](materialization.md#reprocessing) governs bounded re-runs over a date window without duplicating rows.
 
 
@@ -1937,8 +2011,10 @@ Quality is where an OLC earns "executable" — and, like transformations, it's *
 quality:
   enforce_required: true                  # auto not_null rules for required fields
   fail_pipeline_on_dataset_error: false   # a failed dataset rule aborts the run
-  row_rules: [ ... ]                       # per-row SQL predicates
-  dataset_rules: [ ... ]                   # whole-dataset SQL assertions
+  row_rules:                               # checked on each row
+    - { name: positive_amount, sql: "amount > 0" }
+  dataset_rules:                           # checked on the whole dataset
+    - { unique: order_id }
 ```
 
 | `Quality` field | Purpose |
@@ -2017,10 +2093,24 @@ country_code IN (SELECT code FROM dim_countries)
 ### `lifecycle_window`
 
 ```sql
-event_time >= current_date - INTERVAL 30 DAY     -- reject rows outside the recency window
+-- the trip must fall between the day its driver started and the day they left
+trip_start >= driver.hire_date AND trip_start <= COALESCE(driver.exit_date, '9999-12-31')
 ```
 ```yaml
-- lifecycle_window: { field: event_time, window: 30d }
+- lifecycle_window:
+    event_ts: trip_start          # when this row happened
+    event_key: driver_id          # who or what it belongs to
+    reference: dim_drivers        # an entry in `links`
+    reference_key: driver_id
+    start_field: hire_date        # default start_date
+    end_field: exit_date          # default end_date; empty means still open
+```
+
+To reject rows older than a number of days, write the rule in SQL:
+
+```yaml
+- name: recent_events_only
+  sql: "event_time >= current_date - INTERVAL 30 DAY"
 ```
 
 ### Numeric guardrails on a rule
@@ -2197,7 +2287,7 @@ FROM source f LEFT JOIN dim_driver d ON f.driver_id = d.driver_id
 ```
 ```yaml
 links:
-  - { name: dim_driver, table: "marketplace.gold_rideflow_dim_driver", type: table }
+  - { name: dim_driver, table: "marketplace.gold_lakeride_dim_driver", type: table }
 quality:
   dataset_rules:
     - name: no_orphan_facts
@@ -2329,7 +2419,8 @@ quarantine:
   fail_on_quarantine: false                    # true → any quarantined row fails the run
   notifications_enabled: true
   strict_notifications: false
-  notifications: [ ... ]                        # see Notifications
+  notifications:                                # see Notifications
+    - { type: slack, target: "#data-alerts", on_events: [quarantine] }
 ```
 
 | `Quarantine` field | Purpose |
@@ -2982,6 +3073,7 @@ When the transformation is a *script* — PySpark, a notebook, or code that call
 ```yaml
 external_logic:
   type: python              # python | notebook
+  engine: spark             # the engine whose dataframe the script gets: spark | polars | duckdb
   path: jobs/build_trips.py # relative to the contract
   entrypoint: run           # function to call
   args: { lookback_days: 7 }
@@ -2993,6 +3085,7 @@ external_logic:
 |---|---|
 | `type` **(req)** | `python` or `notebook`. |
 | `path` **(req)** | The script / notebook, relative to the contract. |
+| `engine` **(req)** | The engine the script runs on: `spark`, `polars` or `duckdb`. It decides which kind of dataframe the script receives. |
 | `entrypoint` | Function to call (python). |
 | `args` | Arguments passed to the entrypoint. |
 | `output_path` / `output_format` | Where / how the script writes, when it handles its own output. |
@@ -3004,7 +3097,7 @@ external_logic:
 A Spark job is just `type: python` — a script that uses Spark. It receives the validated data and returns a dataframe OLC then materializes and governs:
 
 ```yaml
-external_logic: { type: python, path: jobs/spark_sessionize.py, entrypoint: run }
+external_logic: { type: python, engine: spark, path: jobs/spark_sessionize.py, entrypoint: run }
 ```
 
 The framework calls the entrypoint after validation as `run(good_df, contract=…, engine=…, **args)`; return a dataframe (OLC materializes it) or a path/None. **Worked example:** [`examples/external-logic/`](https://github.com/LakeLogic/open-lakehouse-contract/tree/main/examples/external-logic) — a `silver_trips` contract whose transform is a reusable PySpark sessionization job, schema-valid and ready to validate against synthetic data.
@@ -3012,7 +3105,7 @@ The framework calls the entrypoint after validation as `run(good_df, contract=�
 ### A notebook
 
 ```yaml
-external_logic: { type: notebook, path: notebooks/enrich_trips.ipynb, kernel_name: python3 }
+external_logic: { type: notebook, engine: spark, path: notebooks/enrich_trips.ipynb, kernel_name: python3 }
 ```
 
 ### A stored procedure, dbt model, or existing pipeline
@@ -3190,7 +3283,7 @@ Source: https://olc.lakelogic.io/reference/materialization.html
 
 # Materialization & Storage
 
-Materialization is **declarative convergence**: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The `materialization` block (`Materialization`, 18 fields) chooses the write strategy, table format, partitioning, history handling, and delete semantics.
+Materialization is **declarative convergence**: the contract declares the desired state of the target table, and the framework converges the actual table toward it. The `materialization` block (`Materialization`) chooses the write strategy, table format, partitioning, history handling, and delete semantics.
 
 !!! abstract "Powered by"
     `Materialization` is a **Pydantic** model. The write goes through the format's library: **Delta** via **deltalake** (delta-rs) on DuckDB/Polars or **delta-spark** on **PySpark**; **Iceberg** via **pyiceberg** (+ a catalog such as Glue) or the Iceberg Spark framework; **DuckLake** via DuckDB's **`ducklake`** extension; plain Parquet via **pyarrow**.
@@ -3199,7 +3292,7 @@ Materialization is **declarative convergence**: the contract declares the desire
 
 ```yaml
 materialization:
-  strategy: merge            # append | merge | scd2 | overwrite
+  strategy: merge            # append | merge | scd2 | overwrite | replace_partitions | replace_keys
   format: iceberg            # delta | iceberg | ducklake | parquet | native
   location: "s3://lake/silver/orders"    # or target_path
   partition_by: [order_date]
@@ -3215,6 +3308,8 @@ materialization:
 | `merge` | …latest row per `primary_key` (upsert). A declared column the batch does not carry is left as it is on matched rows (not set to null). |
 | `scd2` | …full history — a slowly-changing dimension with validity windows. |
 | `overwrite` | …exactly the current batch (replace). |
+| `replace_partitions` | …the current batch in the partitions it has rows for, and everything already stored in the others. Needs `partition_by`. |
+| `replace_keys` | …the current batch for the keys it holds, and everything already stored for other keys. Needs `replace_keys`. |
 
 | Field | Purpose |
 |---|---|
@@ -3226,6 +3321,52 @@ materialization:
 | `merge_dedup_guard` | Guard against duplicate keys within a merge batch. |
 | `table_properties` | Format-specific table properties passed through to the writer. |
 | `compaction` | Compaction/optimize settings for the table. |
+
+## Replacing only some partitions
+
+`strategy: replace_partitions` is for a load that rebuilds whole days (or regions, or batches) at a
+time: `INSERT OVERWRITE ... PARTITION`, a dynamic partition overwrite, or a delete by day followed
+by an insert.
+
+LakeLogic Core runs it from version 2.22.
+
+```yaml
+materialization:
+  strategy: replace_partitions
+  partition_by: [order_date]
+```
+
+- A partition the batch has **any** row for is replaced by exactly the batch's rows.
+- A partition the batch has **no** row for is left as it is. A day whose rows were all removed at
+  source is therefore not emptied.
+- A batch with **no rows** changes nothing.
+- Rows whose partition column is empty are a partition of their own.
+- Every `partition_by` column must be in the data; the run is refused otherwise.
+- No key is needed: rows inside a replaced partition may repeat.
+
+It needs a lakehouse or warehouse table. `format: database` and `format: dlt` refuse it.
+
+## Replacing everything held for a key
+
+`strategy: replace_keys` is for a load that sends a whole document again: an invoice with all its
+lines, an order with all its items. The old way was a delete by key followed by an insert.
+
+LakeLogic Core runs it from version 2.22.
+
+```yaml
+materialization:
+  strategy: replace_keys
+  replace_keys: [invoice_id]
+```
+
+- Every stored row whose key the batch brings is removed, and all the batch's rows are added. An
+  invoice sent again with fewer lines therefore loses the old ones, which a merge on the line would keep.
+- A key the batch does **not** bring is left as it is.
+- A row with **no** key replaces nothing and is added.
+- The write is all or nothing.
+
+Use `replace_partitions` for whole days, and `merge` when each row has a key of its own. It needs a
+Delta, Iceberg or DuckLake table, or a warehouse table on Snowflake or BigQuery.
 
 ## Defaults from the system config
 
@@ -3594,12 +3735,12 @@ A data product's contract declares its own edges — what it reads, and who read
 # inputs (edges IN)
 source:
   type: table
-  path: "table:catalog.silver.silver_rideflow_trips"     # the primary upstream
+  path: "table:catalog.silver.silver_lakeride_trips"     # the primary upstream
 
 links:                                                   # reference datasets joined in
   - { name: dim_city, table: "reference.gold_internal_dim_city", type: table, columns: [city_name, country] }
 
-upstream: [silver_rideflow_trips, silver_rideflow_rider_profiles]   # declared upstream products
+upstream: [silver_lakeride_trips, silver_lakeride_rider_profiles]   # declared upstream products
 
 # non-contract origins (edges IN, nested) — the source→landing→bronze chain, since
 # neither the source system nor the landing zone has an OLC file of its own.
@@ -3616,7 +3757,7 @@ upstream_sources:
 # consumers (edges OUT, nested) — the table→semantic_model→report chain
 downstream:
   - type: semantic_model
-    name: "RideFlow Gold"
+    name: "LakeRide Gold"
     platform: powerbi
     consumers:
       - type: report
@@ -3676,34 +3817,34 @@ The execution order across a whole system is a **DAG**: each contract declares w
 ```yaml
 # _system.yaml — the mesh orchestration layer (one level up from a single contract)
 external_sources:
-  - name: "RideFlow Platform API"        # a lineage root: where raw data originates
+  - name: "LakeRide Platform API"        # a lineage root: where raw data originates
     type: api
     source_domain: "Internal Platform"
-    catalog_path: "rideflow_backend_api"
+    catalog_path: "lakeride_backend_api"
     consumed_by: [rider_profiles, driver_profiles, trip_requests, trip_completed]
 
 contracts:
   - { layer: bronze, entity: trip_completed, path: "…" }
   - layer: silver
-    entity: silver_rideflow_trips
+    entity: silver_lakeride_trips
     path: "…"
-    depends_on: [trip_completed, silver_rideflow_rider_profiles, silver_rideflow_driver_profiles]
+    depends_on: [trip_completed, silver_lakeride_rider_profiles, silver_lakeride_driver_profiles]
   - layer: gold
-    entity: gold_rideflow_fact_trip_daily_kpis
+    entity: gold_lakeride_fact_trip_daily_kpis
     path: "…"
-    depends_on: [silver_rideflow_trips]
+    depends_on: [silver_lakeride_trips]
 ```
 
 That compiles to a DAG the scheduler runs in dependency order:
 
 ```mermaid
 flowchart LR
-    API[[External source<br/>RideFlow Platform API]] --> TC[bronze<br/>trip_completed]
+    API[[External source<br/>LakeRide Platform API]] --> TC[bronze<br/>trip_completed]
     API --> RP0[bronze<br/>rider_profiles]
     API --> DP0[bronze<br/>driver_profiles]
-    TC --> ST[silver_rideflow_trips]
-    RP0 --> SRP[silver_rideflow_rider_profiles] --> ST
-    DP0 --> SDP[silver_rideflow_driver_profiles] --> ST
+    TC --> ST[silver_lakeride_trips]
+    RP0 --> SRP[silver_lakeride_rider_profiles] --> ST
+    DP0 --> SDP[silver_lakeride_driver_profiles] --> ST
     ST --> KPI[gold<br/>fact_trip_daily_kpis]
     ST --> DS[gold<br/>dim_driver_scorecard]
     SDP --> DS
@@ -3875,11 +4016,46 @@ story:                                    # optional · the business process, in
 | `conditions.<name>` | A named state of the concept, agreed once for the domain. See [shared conditions](#shared-conditions). |
 | `relationships[].verb` | A plain verb, read `from verb to`: *Rider books Trip*. |
 | `relationships[].cardinality` | `one_to_one`, `one_to_many`, `many_to_one`, `many_to_many`, `unknown`. `unknown` is a real answer — never replace it with a guess. |
+| `relationships[].at_least_one` | `true`: every `from` has one or more `to`. Left out means *not stated*, never "none is allowed". See [relationship checks](#relationship-checks). |
+| `relationships[].join` | The dataset and column on each side, or a list of columns when the key has several. |
+| `relationships[].checks` | The checks people approved: `to_exists`, `from_has_one`, `only_one`. |
 | `story.steps[].kind` | `step` (default), `branch` (an alternative to the steps sharing its `after`), `gap` (a step the business has that no contract records yet). |
 
 Validation checks that story step ids are unique, that every `after` names a step in the story, and that every
 `actor` is one of `actors`. `concepts`, `relationships`, `story` and [`goals`](#goals) are **domain-only**: a `_system.yaml` does not
 declare them.
+
+## Relationship checks
+
+A relationship can also say how its two datasets join, and which checks people agreed on. A runtime then tests the
+data against the statement. LakeLogic Core runs these checks from version 2.22.
+
+```yaml
+# _domain.yaml
+relationships:
+  - from: Order
+    verb: includes
+    to: Order line
+    cardinality: one_to_many
+    at_least_one: true                      # every order has one or more lines
+    join:
+      from: {dataset: silver_orders, column: order_id}
+      to: {dataset: silver_order_lines, column: order_id}
+    checks: [to_exists, from_has_one]
+```
+
+| Check | What it finds | Needs |
+|---|---|---|
+| `to_exists` | Order lines whose order does not exist | `one_to_many` or `one_to_one` |
+| `from_has_one` | Orders with no line | the same, and `at_least_one: true` |
+| `only_one` | Orders with more than one, where one is the limit | `one_to_one` |
+
+- `checks` needs `join`. A `many_to_one` relationship is stated from its other side to be checked.
+- A relationship check runs **after both datasets have loaded** and **only reports**. No row is quarantined by one. To
+  refuse rows during a load, use a contract's [`referential_integrity`](quality.md) rule instead.
+- When the key has several columns, list them in the same order on both sides:
+  `{dataset: silver_policy_versions, column: [policy_id, version_no]}`.
+- An empty joining column is not a broken link, so `to_exists` does not report it. "Must not be empty" is a separate rule.
 
 ## Shared conditions
 
@@ -4076,7 +4252,7 @@ Source: https://olc.lakelogic.io/reference/notifications.html
 
 # Notifications
 
-When something the contract cares about happens — rows quarantined, an SLO breached, a schema change, a run failure — OLC can emit a notification. Notifications (`Notification`) are declared inline wherever an event originates: on `quarantine`, and alongside SLOs.
+When something the contract cares about happens — rows quarantined, an SLO breached, a schema change — OLC can emit a notification. Notifications (`Notification`) are declared inline wherever an event originates: on `quarantine`, and alongside SLOs.
 
 !!! abstract "Powered by"
     `Notification` is a **Pydantic** model. The reference framework delivers to each channel with the appropriate transport — SMTP for email, an incoming-webhook `POST` (via **requests**) for Slack/Teams/webhooks. Message bodies are rendered from templates (Jinja-style) with a per-event context.
@@ -4090,12 +4266,12 @@ quarantine:
   notifications:
     - type: slack
       target: "#data-alerts"
-      on_events: [quarantine, dataset_rule_failure]
-      subject_template: "⚠️ {{ contract }} quarantined {{ count }} rows"
-      message_template: "{{ count }} rows failed {{ rule }} in {{ table }} (run {{ run_id }})."
+      on_events: [quarantine, failure]
+      subject_template: "⚠️ {{ contract.title }}: {{ event }}"
+      message_template: "{{ message }} (table {{ contract.dataset }}, run {{ run_id }})"
     - type: email
       targets: ["data-oncall@example.com", "owner@example.com"]
-      on_events: [slo_breach, run_failure]
+      on_events: [slo_breach]
       body_template_file: "templates/slo_breach.html"
 ```
 
@@ -4114,27 +4290,26 @@ quarantine:
 
 ## Events
 
-`on_events` scopes a notification to the things worth paging about. Typical events:
+`on_events` scopes a notification to the things worth paging about. Use these names exactly. In a `_domain.yaml` or `_system.yaml` a name OLC does not know is refused; in a contract it is accepted but never fires:
 
 | Event | Fires when |
 |---|---|
 | `quarantine` | Rows were quarantined this run. |
-| `dataset_rule_failure` | A dataset-level rule failed. |
+| `failure` | A dataset-level rule failed. |
 | `slo_breach` | A freshness / availability / row-count SLO was missed. |
-| `schema_change` | Incoming schema diverged from the contract. |
-| `run_failure` | The run errored out. |
-| `run_success` | The run completed (for heartbeats). |
+| `schema_drift` | Incoming schema diverged from the contract. |
+| `success` | The run completed (for heartbeats). LakeLogic Core accepts this name but does not send it. |
 
 ## Templating
 
-Subject/message/body are templates rendered with an event context — the contract, table, rule, counts, run id, and anything in `template_context`. Inline templates are convenient; `*_template_file` variants keep long/HTML bodies out of the YAML:
+Subject/message/body are templates rendered with an event context — `event`, `message` (what happened, with the counts and rules), `subject`, `run_id`, `engine`, `environment`, `contract.title`, `contract.version`, `contract.owner`, `contract.dataset`, `contract.domain`, `contract.system`, `contract.layer`, and anything in `template_context`. Inline templates are convenient; `*_template_file` variants keep long/HTML bodies out of the YAML. This one is in a `_domain.yaml`, where it covers every contract of the domain:
 
 ```yaml
 notifications:
   - type: email
     targets: ["governance@example.com"]
-    on_events: [schema_change]
-    subject_template: "Schema change in {{ domain }}/{{ system }}: {{ contract }}"
+    on_events: [schema_drift]
+    subject_template: "Schema change in {{ contract.domain }}/{{ contract.system }}: {{ contract.title }}"
     body_template_file: "templates/schema_change.html"
     template_context: { runbook: "https://wiki/runbooks/schema-change" }
 ```
@@ -4156,7 +4331,7 @@ Source: https://olc.lakelogic.io/reference/extraction.html
 
 # Unstructured / LLM Extraction
 
-OLC isn't limited to tabular sources. The `extraction` block (`ExtractionConfig`, 21 fields) turns **unstructured input — documents, transcripts, images, free text — into governed columns** using an LLM, with the same schema, quality, and PII guarantees as any other contract.
+OLC isn't limited to tabular sources. The `extraction` block (`ExtractionConfig`) turns **unstructured input — documents, transcripts, images, free text — into governed columns** using an LLM, with the same schema, quality, and PII guarantees as any other contract.
 
 !!! abstract "Powered by"
     `ExtractionConfig` is a **Pydantic** model. Extraction calls the configured LLM through its provider SDK — or, with `provider: document`, reads files offline with no LLM at all — (**anthropic**, **openai**, …); structured output is constrained by a JSON Schema (`output_schema`) so the model returns valid rows, not prose. Preprocessing uses the right tool per modality — OCR (**tesseract** / pytesseract), speech-to-text (**whisper**), and NLP chunking (**spaCy**).
@@ -4173,9 +4348,8 @@ extraction:
   prompt_template: "Extract fields from:\n{{ document_text }}"
   response_format: json
   output_schema:                      # the model must return rows matching this
-    fields:
-      - { name: order_id, type: string }
-      - { name: sentiment, type: string, accepted_values: [pos, neg, neutral] }
+    - { name: order_id, type: string }
+    - { name: sentiment, type: string, accepted_values: [pos, neg, neutral] }
   temperature: 0
   max_tokens: 1024
 ```
@@ -4252,6 +4426,7 @@ Because prompts leave your environment, strip identifiers first:
 
 ```yaml
 extraction:
+  provider: openai
   redact_pii_before_llm: true
   pii_fields: [customer_email, phone, ssn]
 ```
@@ -4268,6 +4443,7 @@ Before extraction, `preprocessing` (`PreprocessingConfig`) converts documents/me
 
 ```yaml
 extraction:
+  provider: openai
   preprocessing:
     content_type: pdf            # pdf | image | audio | video | text
     ocr: { lang: eng }           # scanned docs/images → text (tesseract)
@@ -4315,7 +4491,11 @@ A contract *conforms* to OLC if it validates against the published JSON Schema. 
 
 ## Run it
 
+From a copy of the repository:
+
 ```bash
+git clone https://github.com/LakeLogic/open-lakehouse-contract.git
+cd open-lakehouse-contract
 pip install jsonschema pyyaml
 python tests/conformance.py
 ```
@@ -4325,6 +4505,7 @@ python tests/conformance.py
   PASS  (expect valid)   tests/valid/minimal.yaml
   PASS  (expect invalid) tests/invalid/fields_not_a_list.yaml
   PASS  (expect invalid) tests/invalid/info_wrong_type.yaml
+  ...
 
 OK  - all conformance checks passed
 ```
@@ -4371,7 +4552,7 @@ turning "one contract, any engine" into a repeatable guarantee instead of a clai
 |---|---|
 | `document` | Contract validates against the JSON Schema (the fixtures above). |
 | `core-runtime` | Schema, quality and quarantine semantics. |
-| `materialization` | append / overwrite / merge / SCD2 state. |
+| `materialization` | append / overwrite / replace_partitions / replace_keys / merge / SCD2 state. |
 | `operational` | lineage, SLOs, run metadata, failure semantics. |
 | `provider` | a real platform adapter passes the applicable suite. |
 
@@ -4421,7 +4602,7 @@ olc --version
   contract estate — schema violations, *and* a discovery run that finds **zero**
   contracts (a misconfigured path that would otherwise pass green).
 - **Portable by construction.** It checks against the JSON Schema, so the same guarantee
-  holds in any language or pipeline — the contract is the standard, not the tool.
+  holds in any language or pipeline — the contract is the specification, not the tool.
 - **Agent-ready in one step.** `olc init` drops in assistant integrations safely, never
   overwriting divergent files without your say-so.
 
@@ -4481,8 +4662,8 @@ whole install stops before writing anything — review and merge it yourself, or
 (validate + quarantine + materialize across engines), or to validate the **mesh
 registry** that supplies contracts their shared defaults, use the LakeLogic reference
 framework and its `lakelogic` CLI — see
-[LakeLogic CLI](https://docs.lakelogic.io/cli/). The boundary is deliberate:
-the standard stays small and portable; the framework does the heavy lifting.
+[LakeLogic CLI](https://docs.lakelogic.io/cli.html). The boundary is deliberate:
+the specification stays small and portable; the framework does the heavy lifting.
 
 
 ================================================================================

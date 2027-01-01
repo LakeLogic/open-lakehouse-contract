@@ -20,7 +20,7 @@ olc --version
   contract estate — schema violations, *and* a discovery run that finds **zero**
   contracts (a misconfigured path that would otherwise pass green).
 - **Portable by construction.** It checks against the JSON Schema, so the same guarantee
-  holds in any language or pipeline — the contract is the standard, not the tool.
+  holds in any language or pipeline — the contract is the specification, not the tool.
 - **Agent-ready in one step.** `olc init` drops in assistant integrations safely, never
   overwriting divergent files without your say-so.
 
@@ -80,5 +80,5 @@ whole install stops before writing anything — review and merge it yourself, or
 (validate + quarantine + materialize across engines), or to validate the **mesh
 registry** that supplies contracts their shared defaults, use the LakeLogic reference
 framework and its `lakelogic` CLI — see
-[LakeLogic CLI](https://docs.lakelogic.io/cli/). The boundary is deliberate:
-the standard stays small and portable; the framework does the heavy lifting.
+[LakeLogic CLI](https://docs.lakelogic.io/cli.html). The boundary is deliberate:
+the specification stays small and portable; the framework does the heavy lifting.
