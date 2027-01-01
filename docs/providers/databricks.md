@@ -2,11 +2,11 @@
 
 **Engine:** Spark (also Polars / DuckDB for external tables) · **Format:** Delta · **Storage:** Unity Catalog — managed, plus external ADLS · **Status:** ✅ Live.
 
-**Reference data mesh lakehouse:** [`lakelogic-databricks-data-mesh-lakehouse`](https://github.com/LakeLogic/lakelogic-databricks-data-mesh-lakehouse) — the full runnable RideFlow mesh lives there: the one-click Unity Catalog bootstrap, how to build all six domains, and every Delta table it materializes.
+**Reference data mesh lakehouse:** [`lakeride-mobility-databricks-governed-lakehouse`](https://github.com/LakeLogic/lakeride-mobility-databricks-governed-lakehouse) — the full runnable LakeRide mesh lives there: the one-click Unity Catalog bootstrap, how to build all six domains, and every Delta table it materializes.
 
 ## The same contract
 
-No change from the [canonical RideFlow contract](index.md#what-same-contract-means-here) — RideFlow being the fictional ride-hailing company (like Uber) used throughout. Backend choices:
+No change from the [canonical LakeRide contract](index.md#what-same-contract-means-here). Backend choices:
 
 ```yaml
 materialization:

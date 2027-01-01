@@ -1,6 +1,6 @@
 # Notifications
 
-When something the contract cares about happens — rows quarantined, an SLO breached, a schema change, a run failure — OLC can emit a notification. Notifications (`Notification`) are declared inline wherever an event originates: on `quarantine`, and alongside SLOs.
+When something the contract cares about happens — rows quarantined, an SLO breached, a schema change — OLC can emit a notification. Notifications (`Notification`) are declared inline wherever an event originates: on `quarantine`, and alongside SLOs.
 
 !!! abstract "Powered by"
     `Notification` is a **Pydantic** model. The reference framework delivers to each channel with the appropriate transport — SMTP for email, an incoming-webhook `POST` (via **requests**) for Slack/Teams/webhooks. Message bodies are rendered from templates (Jinja-style) with a per-event context.
@@ -14,12 +14,12 @@ quarantine:
   notifications:
     - type: slack
       target: "#data-alerts"
-      on_events: [quarantine, dataset_rule_failure]
-      subject_template: "⚠️ {{ contract }} quarantined {{ count }} rows"
-      message_template: "{{ count }} rows failed {{ rule }} in {{ table }} (run {{ run_id }})."
+      on_events: [quarantine, failure]
+      subject_template: "⚠️ {{ contract.title }}: {{ event }}"
+      message_template: "{{ message }} (table {{ contract.dataset }}, run {{ run_id }})"
     - type: email
       targets: ["data-oncall@example.com", "owner@example.com"]
-      on_events: [slo_breach, run_failure]
+      on_events: [slo_breach]
       body_template_file: "templates/slo_breach.html"
 ```
 
@@ -38,27 +38,26 @@ quarantine:
 
 ## Events
 
-`on_events` scopes a notification to the things worth paging about. Typical events:
+`on_events` scopes a notification to the things worth paging about. Use these names exactly. In a `_domain.yaml` or `_system.yaml` a name OLC does not know is refused; in a contract it is accepted but never fires:
 
 | Event | Fires when |
 |---|---|
 | `quarantine` | Rows were quarantined this run. |
-| `dataset_rule_failure` | A dataset-level rule failed. |
+| `failure` | A dataset-level rule failed. |
 | `slo_breach` | A freshness / availability / row-count SLO was missed. |
-| `schema_change` | Incoming schema diverged from the contract. |
-| `run_failure` | The run errored out. |
-| `run_success` | The run completed (for heartbeats). |
+| `schema_drift` | Incoming schema diverged from the contract. |
+| `success` | The run completed (for heartbeats). LakeLogic Core accepts this name but does not send it. |
 
 ## Templating
 
-Subject/message/body are templates rendered with an event context — the contract, table, rule, counts, run id, and anything in `template_context`. Inline templates are convenient; `*_template_file` variants keep long/HTML bodies out of the YAML:
+Subject/message/body are templates rendered with an event context — `event`, `message` (what happened, with the counts and rules), `subject`, `run_id`, `engine`, `environment`, `contract.title`, `contract.version`, `contract.owner`, `contract.dataset`, `contract.domain`, `contract.system`, `contract.layer`, and anything in `template_context`. Inline templates are convenient; `*_template_file` variants keep long/HTML bodies out of the YAML. This one is in a `_domain.yaml`, where it covers every contract of the domain:
 
 ```yaml
 notifications:
   - type: email
     targets: ["governance@example.com"]
-    on_events: [schema_change]
-    subject_template: "Schema change in {{ domain }}/{{ system }}: {{ contract }}"
+    on_events: [schema_drift]
+    subject_template: "Schema change in {{ contract.domain }}/{{ contract.system }}: {{ contract.title }}"
     body_template_file: "templates/schema_change.html"
     template_context: { runbook: "https://wiki/runbooks/schema-change" }
 ```

@@ -1,6 +1,6 @@
 # Unstructured / LLM Extraction
 
-OLC isn't limited to tabular sources. The `extraction` block (`ExtractionConfig`, 21 fields) turns **unstructured input — documents, transcripts, images, free text — into governed columns** using an LLM, with the same schema, quality, and PII guarantees as any other contract.
+OLC isn't limited to tabular sources. The `extraction` block (`ExtractionConfig`) turns **unstructured input — documents, transcripts, images, free text — into governed columns** using an LLM, with the same schema, quality, and PII guarantees as any other contract.
 
 !!! abstract "Powered by"
     `ExtractionConfig` is a **Pydantic** model. Extraction calls the configured LLM through its provider SDK — or, with `provider: document`, reads files offline with no LLM at all — (**anthropic**, **openai**, …); structured output is constrained by a JSON Schema (`output_schema`) so the model returns valid rows, not prose. Preprocessing uses the right tool per modality — OCR (**tesseract** / pytesseract), speech-to-text (**whisper**), and NLP chunking (**spaCy**).
@@ -17,9 +17,8 @@ extraction:
   prompt_template: "Extract fields from:\n{{ document_text }}"
   response_format: json
   output_schema:                      # the model must return rows matching this
-    fields:
-      - { name: order_id, type: string }
-      - { name: sentiment, type: string, accepted_values: [pos, neg, neutral] }
+    - { name: order_id, type: string }
+    - { name: sentiment, type: string, accepted_values: [pos, neg, neutral] }
   temperature: 0
   max_tokens: 1024
 ```
@@ -96,6 +95,7 @@ Because prompts leave your environment, strip identifiers first:
 
 ```yaml
 extraction:
+  provider: openai
   redact_pii_before_llm: true
   pii_fields: [customer_email, phone, ssn]
 ```
@@ -112,6 +112,7 @@ Before extraction, `preprocessing` (`PreprocessingConfig`) converts documents/me
 
 ```yaml
 extraction:
+  provider: openai
   preprocessing:
     content_type: pdf            # pdf | image | audio | video | text
     ocr: { lang: eng }           # scanned docs/images → text (tesseract)

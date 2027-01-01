@@ -2,11 +2,11 @@
 
 **Engine:** Snowflake SQL · **Format:** native Snowflake tables · **Storage:** Snowflake database · **Status:** ✅ Live.
 
-**Reference data mesh lakehouse:** [`lakelogic-snowflake-data-mesh-lakehouse`](https://github.com/LakeLogic/lakelogic-snowflake-data-mesh-lakehouse) — the full runnable RideFlow mesh lives there: the self-deploying `bootstrap.sql` + `setup.sql`, the native Snowflake **Project** (notebooks + a Task DAG), and every table it materializes.
+**Reference data mesh lakehouse:** [`lakeride-mobility-snowflake-governed-lakehouse`](https://github.com/LakeLogic/lakeride-mobility-snowflake-governed-lakehouse) — the full runnable LakeRide mesh lives there: the self-deploying `bootstrap.sql` + `setup.sql`, the native Snowflake **Project** (notebooks + a Task DAG), and every table it materializes.
 
 ## The same contract
 
-No change from the [canonical RideFlow contract](index.md#what-same-contract-means-here). Backend choices:
+No change from the [canonical LakeRide contract](index.md#what-same-contract-means-here). Backend choices:
 
 ```yaml
 materialization:

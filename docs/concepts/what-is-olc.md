@@ -84,7 +84,7 @@ flowchart TD
     R1 --> E3[Polars]
 ```
 
-Two levels of pluggability: the **framework** that interprets the contract, and the **engine + format** it targets. The contract commits to neither — that's what keeps it an open standard rather than one vendor's config file.
+Two levels of pluggability: the **framework** that interprets the contract, and the **engine + format** it targets. The contract commits to neither — that's what keeps it an open specification rather than one vendor's config file.
 
 ## Scope — and non-goals
 

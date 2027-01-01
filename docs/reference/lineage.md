@@ -59,12 +59,12 @@ A data product's contract declares its own edges — what it reads, and who read
 # inputs (edges IN)
 source:
   type: table
-  path: "table:catalog.silver.silver_rideflow_trips"     # the primary upstream
+  path: "table:catalog.silver.silver_lakeride_trips"     # the primary upstream
 
 links:                                                   # reference datasets joined in
   - { name: dim_city, table: "reference.gold_internal_dim_city", type: table, columns: [city_name, country] }
 
-upstream: [silver_rideflow_trips, silver_rideflow_rider_profiles]   # declared upstream products
+upstream: [silver_lakeride_trips, silver_lakeride_rider_profiles]   # declared upstream products
 
 # non-contract origins (edges IN, nested) — the source→landing→bronze chain, since
 # neither the source system nor the landing zone has an OLC file of its own.
@@ -81,7 +81,7 @@ upstream_sources:
 # consumers (edges OUT, nested) — the table→semantic_model→report chain
 downstream:
   - type: semantic_model
-    name: "RideFlow Gold"
+    name: "LakeRide Gold"
     platform: powerbi
     consumers:
       - type: report
@@ -141,34 +141,34 @@ The execution order across a whole system is a **DAG**: each contract declares w
 ```yaml
 # _system.yaml — the mesh orchestration layer (one level up from a single contract)
 external_sources:
-  - name: "RideFlow Platform API"        # a lineage root: where raw data originates
+  - name: "LakeRide Platform API"        # a lineage root: where raw data originates
     type: api
     source_domain: "Internal Platform"
-    catalog_path: "rideflow_backend_api"
+    catalog_path: "lakeride_backend_api"
     consumed_by: [rider_profiles, driver_profiles, trip_requests, trip_completed]
 
 contracts:
   - { layer: bronze, entity: trip_completed, path: "…" }
   - layer: silver
-    entity: silver_rideflow_trips
+    entity: silver_lakeride_trips
     path: "…"
-    depends_on: [trip_completed, silver_rideflow_rider_profiles, silver_rideflow_driver_profiles]
+    depends_on: [trip_completed, silver_lakeride_rider_profiles, silver_lakeride_driver_profiles]
   - layer: gold
-    entity: gold_rideflow_fact_trip_daily_kpis
+    entity: gold_lakeride_fact_trip_daily_kpis
     path: "…"
-    depends_on: [silver_rideflow_trips]
+    depends_on: [silver_lakeride_trips]
 ```
 
 That compiles to a DAG the scheduler runs in dependency order:
 
 ```mermaid
 flowchart LR
-    API[[External source<br/>RideFlow Platform API]] --> TC[bronze<br/>trip_completed]
+    API[[External source<br/>LakeRide Platform API]] --> TC[bronze<br/>trip_completed]
     API --> RP0[bronze<br/>rider_profiles]
     API --> DP0[bronze<br/>driver_profiles]
-    TC --> ST[silver_rideflow_trips]
-    RP0 --> SRP[silver_rideflow_rider_profiles] --> ST
-    DP0 --> SDP[silver_rideflow_driver_profiles] --> ST
+    TC --> ST[silver_lakeride_trips]
+    RP0 --> SRP[silver_lakeride_rider_profiles] --> ST
+    DP0 --> SDP[silver_lakeride_driver_profiles] --> ST
     ST --> KPI[gold<br/>fact_trip_daily_kpis]
     ST --> DS[gold<br/>dim_driver_scorecard]
     SDP --> DS

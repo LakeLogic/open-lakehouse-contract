@@ -6,7 +6,7 @@ The Open Lakehouse Contract is intentionally vendor-neutral. Contributions are w
 
 ```
 schema/     the spec — open-lakehouse-contract.schema.json (generated, do not hand-edit)
-scripts/    generate_schema.py — regenerates the schema from the reference framework
+scripts/    generate_schema.py — regenerates the schema from olc/models/
 examples/   illustrative valid contracts
 tests/      conformance suite: valid/ (must pass), invalid/ (must fail) + conformance.py
 docs/       this site (mkdocs-material)
@@ -14,14 +14,14 @@ docs/       this site (mkdocs-material)
 
 ## The schema is generated, never hand-edited
 
-The JSON Schema is derived from the reference framework's Pydantic models. **Don't edit `schema/` by hand** — change the reference model and regenerate:
+The JSON Schema is derived from the Pydantic models in `olc/models/`. **Don't edit `schema/` by hand** — change the model and regenerate:
 
 ```bash
-pip install lakelogic
+pip install -e ".[models]"
 python scripts/generate_schema.py
 ```
 
-This keeps the spec provably in sync with a working implementation (see [Why Pydantic](concepts/why-pydantic.md)). A PR that edits the schema directly will drift from the framework and be rejected.
+This keeps the schema in step with the model (see [Why Pydantic](concepts/why-pydantic.md)). A PR that edits the schema directly fails the schema-drift check.
 
 ## Adding a conformance fixture
 
@@ -59,8 +59,8 @@ Every PR runs the full **public** gate with no secrets: unit/CLI tests, the JSON
 fixtures, the strict public model, and the **schema-drift gate** (the schema regenerates
 from `olc/models/` — no private dependency). Forks get all of this.
 
-**Executable conformance** runs the private LakeLogic engines, so its job needs an install
-token and only runs for **same-repository** pushes/PRs — a forked PR cannot receive
+**Executable conformance** runs the LakeLogic engines at a pinned revision, and its job
+uses an install token, so it only runs for **same-repository** pushes/PRs — a forked PR cannot receive
 secrets, so that job is skipped for forks.
 
 **Maintainer policy:** a forked PR that changes executable semantics — `conformance/cases/`,

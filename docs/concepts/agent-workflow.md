@@ -180,7 +180,7 @@ The verbs stay identical; only the wrapper differs — **all eleven ship today**
 > **Test it in Claude Code:** in a repo with `*.olc.yaml`, run `/olc:validate` (validates against the schema — works now), `/olc:contract "<intent>"`, or `/olc:review` (the merge gate). **In ChatGPT:** the same verbs run as Codex prompts, or use a Custom GPT with the schema as knowledge for the web.
 
 !!! note "Where the line sits (open vs. enterprise)"
-    The AI integration, the CLI, the skills, and the reference framework (**LakeLogic Core**) are **open** — no cloud dependency. **LakeLogic Cloud** is the enterprise layer *around* the standard: estate-wide context, telemetry history, Jira/organisational graph, policy & trust, collaboration, managed agents. The open standard is the entry point; the cloud is the enterprise convenience — never a gate on adoption.
+    The AI integration, the CLI, the skills, and the reference framework (**LakeLogic Core**) are **open** — no cloud dependency. **LakeLogic Cloud** is the enterprise layer *around* the specification: estate-wide context, telemetry history, Jira/organisational graph, policy & trust, collaboration, managed agents. The open specification is the entry point; the cloud is the enterprise convenience — never a gate on adoption.
 
 ## What's real today vs. proposed
 

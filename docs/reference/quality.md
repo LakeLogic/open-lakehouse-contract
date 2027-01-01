@@ -13,8 +13,10 @@ Quality is where an OLC earns "executable" — and, like transformations, it's *
 quality:
   enforce_required: true                  # auto not_null rules for required fields
   fail_pipeline_on_dataset_error: false   # a failed dataset rule aborts the run
-  row_rules: [ ... ]                       # per-row SQL predicates
-  dataset_rules: [ ... ]                   # whole-dataset SQL assertions
+  row_rules:                               # checked on each row
+    - { name: positive_amount, sql: "amount > 0" }
+  dataset_rules:                           # checked on the whole dataset
+    - { unique: order_id }
 ```
 
 | `Quality` field | Purpose |
@@ -93,10 +95,24 @@ country_code IN (SELECT code FROM dim_countries)
 ### `lifecycle_window`
 
 ```sql
-event_time >= current_date - INTERVAL 30 DAY     -- reject rows outside the recency window
+-- the trip must fall between the day its driver started and the day they left
+trip_start >= driver.hire_date AND trip_start <= COALESCE(driver.exit_date, '9999-12-31')
 ```
 ```yaml
-- lifecycle_window: { field: event_time, window: 30d }
+- lifecycle_window:
+    event_ts: trip_start          # when this row happened
+    event_key: driver_id          # who or what it belongs to
+    reference: dim_drivers        # an entry in `links`
+    reference_key: driver_id
+    start_field: hire_date        # default start_date
+    end_field: exit_date          # default end_date; empty means still open
+```
+
+To reject rows older than a number of days, write the rule in SQL:
+
+```yaml
+- name: recent_events_only
+  sql: "event_time >= current_date - INTERVAL 30 DAY"
 ```
 
 ### Numeric guardrails on a rule
@@ -273,7 +289,7 @@ FROM source f LEFT JOIN dim_driver d ON f.driver_id = d.driver_id
 ```
 ```yaml
 links:
-  - { name: dim_driver, table: "marketplace.gold_rideflow_dim_driver", type: table }
+  - { name: dim_driver, table: "marketplace.gold_lakeride_dim_driver", type: table }
 quality:
   dataset_rules:
     - name: no_orphan_facts
@@ -405,7 +421,8 @@ quarantine:
   fail_on_quarantine: false                    # true → any quarantined row fails the run
   notifications_enabled: true
   strict_notifications: false
-  notifications: [ ... ]                        # see Notifications
+  notifications:                                # see Notifications
+    - { type: slack, target: "#data-alerts", on_events: [quarantine] }
 ```
 
 | `Quarantine` field | Purpose |

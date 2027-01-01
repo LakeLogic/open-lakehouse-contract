@@ -42,6 +42,7 @@ When the transformation is a *script* — PySpark, a notebook, or code that call
 ```yaml
 external_logic:
   type: python              # python | notebook
+  engine: spark             # the engine whose dataframe the script gets: spark | polars | duckdb
   path: jobs/build_trips.py # relative to the contract
   entrypoint: run           # function to call
   args: { lookback_days: 7 }
@@ -53,6 +54,7 @@ external_logic:
 |---|---|
 | `type` **(req)** | `python` or `notebook`. |
 | `path` **(req)** | The script / notebook, relative to the contract. |
+| `engine` **(req)** | The engine the script runs on: `spark`, `polars` or `duckdb`. It decides which kind of dataframe the script receives. |
 | `entrypoint` | Function to call (python). |
 | `args` | Arguments passed to the entrypoint. |
 | `output_path` / `output_format` | Where / how the script writes, when it handles its own output. |
@@ -64,7 +66,7 @@ external_logic:
 A Spark job is just `type: python` — a script that uses Spark. It receives the validated data and returns a dataframe OLC then materializes and governs:
 
 ```yaml
-external_logic: { type: python, path: jobs/spark_sessionize.py, entrypoint: run }
+external_logic: { type: python, engine: spark, path: jobs/spark_sessionize.py, entrypoint: run }
 ```
 
 The framework calls the entrypoint after validation as `run(good_df, contract=…, engine=…, **args)`; return a dataframe (OLC materializes it) or a path/None. **Worked example:** [`examples/external-logic/`](https://github.com/LakeLogic/open-lakehouse-contract/tree/main/examples/external-logic) — a `silver_trips` contract whose transform is a reusable PySpark sessionization job, schema-valid and ready to validate against synthetic data.
@@ -72,7 +74,7 @@ The framework calls the entrypoint after validation as `run(good_df, contract=�
 ### A notebook
 
 ```yaml
-external_logic: { type: notebook, path: notebooks/enrich_trips.ipynb, kernel_name: python3 }
+external_logic: { type: notebook, engine: spark, path: notebooks/enrich_trips.ipynb, kernel_name: python3 }
 ```
 
 ### A stored procedure, dbt model, or existing pipeline
